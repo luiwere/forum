@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forum</title>
+
+        <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+    <div class="shell">
+        <aside class="sidebar">
+            <div class="logo"><span>//</span> forum</div>
+            <a class="nav-link {{ if eq .ActiveTab "home" }}active{{ end }}" href="/">
+      <span class="nav-dot"></span> Home
+    </a>
+    {{ if .CurrentUser }}
+    <a class="nav-link {{ if eq .ActiveTab "my-posts" }}active{{ end }}" href="/profile?tab=posts">
+      <span class="nav-dot"></span> My posts
+    </a>
+    <a class="nav-link {{ if eq .ActiveTab "liked" }}active{{ end }}" href="/profile?tab=liked">
+      <span class="nav-dot"></span> Liked posts
+    </a>
+    {{ end }}
+    <a class="nav-link {{ if eq .ActiveTab "categories" }}active{{ end }}" href="/categories">
+      <span class="nav-dot"></span> Categories
+    </a>
+ 
+    <div class="sidebar-footer">
+      {{ if .CurrentUser }}
+      <div class="user-row">
+        <div class="avatar">{{ slice .CurrentUser.Username 0 2 | upper }}</div>
+        <div>
+          <div class="user-name">{{ .CurrentUser.Username }}</div>
+          <div class="user-role">member</div>
+        </div>
+      </div>
+      <a class="nav-link" href="/logout" style="margin-top:4px">
+        <span class="nav-dot"></span> Log out
+      </a>
+      {{ else }}
+      <a class="nav-link" href="/login">
+        <span class="nav-dot"></span> Log in
+      </a>
+      <a class="nav-link" href="/register">
+        <span class="nav-dot"></span> Register
+      </a>
+      {{ end }}
+    </div>
+  </aside>
+    </div>
+</body>
+</html>
