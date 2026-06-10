@@ -48,6 +48,55 @@
       {{ end }}
     </div>
   </aside>
+
+    <main class="main">
+ 
+    <div class="topbar">
+      <h1 class="page-title">All posts</h1>
+      {{ if .CurrentUser }}
+      <a href="/create-post" class="btn-new">+ New post</a>
+      {{ end }}
+    </div>
+ 
+    <div class="cats">
+      <a href="/" class="cat {{ if eq .ActiveCategory "" }}active{{ end }}">All</a>
+      {{ range .Categories }}
+      <a href="/?category={{ .ID }}" class="cat {{ if eq $.ActiveCategory .Name }}active{{ end }}">
+        {{ .Name }}
+      </a>
+      {{ end }}
+    </div>
+ 
+    <div class="feed">
+      {{ if .Posts }}
+        {{ range .Posts }}
+        <div class="post-card">
+ 
+          <div class="vote-col">
+            {{ if $.CurrentUser }}
+            <form method="POST" action="/like">
+              <input type="hidden" name="post_id"  value="{{ .ID }}" />
+              <input type="hidden" name="type"     value="like" />
+              <input type="hidden" name="redirect" value="/" />
+              <button class="vote-btn {{ if .UserLiked }}voted{{ end }}" type="submit" aria-label="upvote">▲</button>
+            </form>
+            {{ else }}
+            <a href="/login" class="vote-btn" aria-label="upvote">▲</a>
+            {{ end }}
+ 
+            <span class="vote-count">{{ .Score }}</span>
+ 
+            {{ if $.CurrentUser }}
+            <form method="POST" action="/like">
+              <input type="hidden" name="post_id"  value="{{ .ID }}" />
+              <input type="hidden" name="type"     value="dislike" />
+              <input type="hidden" name="redirect" value="/" />
+              <button class="vote-btn {{ if .UserDisliked }}voted{{ end }}" type="submit" aria-label="downvote">▼</button>
+            </form>
+            {{ else }}
+            <a href="/login" class="vote-btn" aria-label="downvote">▼</a>
+            {{ end }}
+          </div>
     </div>
 </body>
 </html>
