@@ -40,3 +40,31 @@
         <span class="field-error">{{ .FieldErrors.Email }}</span>
         {{ end }}
       </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Your password"
+          autocomplete="current-password"
+          required
+        />
+        {{ if .FieldErrors.Password }}
+        <span class="field-error">{{ .FieldErrors.Password }}</span>
+        {{ end }}
+      </div>
+ 
+      <button type="submit" class="btn-submit">Log in</button>
+ 
+    </form>
+ 
+    <p class="auth-switch">Don't have an account? <a href="/register">Register</a></p>
+ 
+  </div>
+ 
+</div>
+ 
+</body>
+</html>
