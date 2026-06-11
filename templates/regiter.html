@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — Forum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body class="auth-page">
+
+<div class="auth-shell">
+
+  <div class="auth-card">
+
+    <a href="/" class="logo"><span>//</span> forum</a>
+    <h1 class="auth-title">Create an account</h1>
+    <p class="auth-sub">Join the conversation.</p>
+
+    {{ if .Error }}
+    <div class="form-error-banner">{{ .Error }}</div>
+    {{ end }}
+
+    <form method="POST" action="/register" class="auth-form">
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          placeholder="e.g. luiz_dev"
+          value="{{ .FormValues.Username }}"
+          autocomplete="username"
+          required
+        />
+        {{ if .FieldErrors.Username }}
+        <span class="field-error">{{ .FieldErrors.Username }}</span>
+        {{ end }}
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="you@example.com"
+          value="{{ .FormValues.Email }}"
+          autocomplete="email"
+          required
+        />
+        {{ if .FieldErrors.Email }}
+        <span class="field-error">{{ .FieldErrors.Email }}</span>
+        {{ end }}
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="At least 8 characters"
+          autocomplete="new-password"
+          required
+        />
+        {{ if .FieldErrors.Password }}
+        <span class="field-error">{{ .FieldErrors.Password }}</span>
+        {{ end }}
+      </div>
+
+      <div class="form-group">
+        <label for="confirm-password">Confirm password</label>
+        <input
+          type="password"
+          id="confirm-password"
+          name="confirm_password"
+          placeholder="Repeat your password"
+          autocomplete="new-password"
+          required
+        />
+        {{ if .FieldErrors.ConfirmPassword }}
+        <span class="field-error">{{ .FieldErrors.ConfirmPassword }}</span>
+        {{ end }}
+      </div>
+
+      <button type="submit" class="btn-submit">Create account</button>
+
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="/login">Log in</a></p>
+
+  </div>
+
+</div>
+
+</body>
+</html>
