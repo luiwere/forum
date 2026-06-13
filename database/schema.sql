@@ -10,10 +10,11 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS sessions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  username TEXT NOT NULL,
-  role TEXT,
+  token TEXT UNIQUE NOT NULL,
+  user_id INTEGER NOT NULL,
   expired_at DATETIME NOT NULL,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  FOREIGN KEY (user_id) REFERENCES user (id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS posts (
@@ -33,6 +34,7 @@ CREATE TABLE IF NOT EXISTS reactions (
   target_id INTEGER NOT NULL,
   reaction_type TEXT NOT NULL, 
   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+  UNIQUE(user_id, target_type, target_id)  -- To make sure a user can only comment once 
 );
 
 CREATE TABLE IF NOT EXISTS comments (
