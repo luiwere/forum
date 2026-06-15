@@ -24,7 +24,7 @@ func CreateUser(fullName, username, email, clearPassword string) error {
 		INSERT INTO users (full_name, user_name, email, password) 
 		VALUES (?, ?, ?, ?);
 	`
-
+ 
 	_, err = DB.Exec(query, fullName, username, email, string(hashedPassword))
 	if err != nil {
 		return fmt.Errorf("failed to insert user: %w", err)
@@ -42,7 +42,7 @@ func initDatabase() {
 
 	err = DB.Ping()
 	if err != nil {
-		log.Fatalf("Database is unreachable: %v, err")
+		log.Fatalf("Database is unreachable: %v", err)
 	}
 	fmt.Println("connected to SQLite databse successfully!")
 
@@ -53,12 +53,12 @@ func initDatabase() {
 
 	_, err = DB.Exec(string(schemaFile))
 	if err != nil {
-		log.Fatalf("failed to build tables from schema: %V", err)
+		log.Fatalf("failed to build tables from schema: %v", err)
 	}
 	fmt.Println("Database tables verified and built.")
 }
 
-func database() {
+func Database() {
 	fmt.Println("starting Forum server system...")
 	initDatabase()
 }
