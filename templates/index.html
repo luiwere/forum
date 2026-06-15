@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="logo"><span>//</span> forum</div>
+
+    <a class="nav-link {{ if eq .ActiveTab "home" }}active{{ end }}" href="/">
+      <span class="nav-dot"></span> Home
+    </a>
+    {{ if .CurrentUser }}
+    <a class="nav-link {{ if eq .ActiveTab "my-posts" }}active{{ end }}" href="/profile?tab=posts">
+      <span class="nav-dot"></span> My posts
+    </a>
+    <a class="nav-link {{ if eq .ActiveTab "liked" }}active{{ end }}" href="/profile?tab=liked">
+      <span class="nav-dot"></span> Liked posts
+    </a>
+    {{ end }}
+    <a class="nav-link {{ if eq .ActiveTab "categories" }}active{{ end }}" href="/categories">
+      <span class="nav-dot"></span> Categories
+    </a>
+
+    <div class="sidebar-footer">
+      {{ if .CurrentUser }}
+      <div class="user-row">
+        <div class="avatar">{{ slice .CurrentUser.Username 0 2 | upper }}</div>
+        <div>
+          <div class="user-name">{{ .CurrentUser.Username }}</div>
+          <div class="user-role">member</div>
+        </div>
+      </div>
+      <a class="nav-link" href="/logout" style="margin-top:4px">
+        <span class="nav-dot"></span> Log out
+      </a>
+      {{ else }}
+      <a class="nav-link" href="/login">
+        <span class="nav-dot"></span> Log in
+      </a>
+      <a class="nav-link" href="/register">
+        <span class="nav-dot"></span> Register
+      </a>
+      {{ end }}
+    </div>
+  </aside>
+
+    <main class="main">
+
+    <div class="topbar">
+      <h1 class="page-title">All posts</h1>
+      {{ if .CurrentUser }}
+      <a href="/create-post" class="btn-new">+ New post</a>
+      {{ end }}
+    </div>
+
+    <div class="cats">
+      <a href="/" class="cat {{ if eq .ActiveCategory "" }}active{{ end }}">All</a>
+      {{ range .Categories }}
+      <a href="/?category={{ .ID }}" class="cat {{ if eq $.ActiveCategory .Name }}active{{ end }}">
+        {{ .Name }}
+      </a>
+      {{ end }}
+    </div>
+
+    <div class="feed">
+      {{ if .Posts }}
+        {{ range .Posts }}
+        <div class="post-card">
+
+          <div class="vote-col">
+            {{ if $.CurrentUser }}
+            <form method="POST" action="/like">
+              <input type="hidden" name="post_id"  value="{{ .ID }}" />
+              <input type="hidden" name="type"     value="like" />
+              <input type="hidden" name="redirect" value="/" />
+              <button class="vote-btn {{ if .UserLiked }}voted{{ end }}" type="submit" aria-label="upvote">▲</button>
+            </form>
+            {{ else }}
+            <a href="/login" class="vote-btn" aria-label="upvote">▲</a>
+            {{ end }}
+
+            <span class="vote-count">{{ .Score }}</span>
+
+            {{ if $.CurrentUser }}
+            <form method="POST" action="/like">
+              <input type="hidden" name="post_id"  value="{{ .ID }}" />
+              <input type="hidden" name="type"     value="dislike" />
+              <input type="hidden" name="redirect" value="/" />
+              <button class="vote-btn {{ if .UserDisliked }}voted{{ end }}" type="submit" aria-label="downvote">▼</button>
+            </form>
+            {{ else }}
+            <a href="/login" class="vote-btn" aria-label="downvote">▼</a>
+            {{ end }}
+          </div>
+
+          <div class="post-body">
+            <div class="post-meta">
+              {{ range .Categories }}
+              <span class="post-cat-tag">{{ .Name }}</span>
+              {{ end }}
+              <span class="post-author">by {{ .AuthorUsername }}</span>
+              <span class="post-time">· {{ .CreatedAt | formatTime }}</span>
+            </div>
+
+            <a href="/post/{{ .ID }}">
+              <div class="post-title">{{ .Title }}</div>
+            </a>
+
+            <div class="post-excerpt">{{ .Content | truncate 160 }}</div>
+
+            <div class="post-footer">
+              <a class="post-stat" href="/post/{{ .ID }}#comments">
+                &#9661; {{ .CommentCount }} comments
+              </a>
+              <span class="post-stat">
+                &#9825; {{ .LikeCount }} likes
+              </span>
+            </div>
+          </div>
+
+        </div>
+        {{ end }}
+      {{ else }}
+      <div class="empty">
+        <div class="empty-icon">&#9636;</div>
+        <p>No posts yet.</p>
+      </div>
+      {{ end }}
+    </div>
+
+  </main>
+</div>
+
+</body>
+</html>
