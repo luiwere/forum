@@ -34,7 +34,7 @@
     <div class="sidebar-footer">
       {{ if .CurrentUser }}
       <div class="user-row">
-        <div class="avatar">{{ slice .CurrentUser.Username 0 2 | upper }}</div>
+        <div class="avatar">{{ slice .CurrentUser.Username 0 2 }}</div>
         <div>
           <div class="user-name">{{ .CurrentUser.Username }}</div>
           <div class="user-role">member</div>
@@ -109,14 +109,14 @@
               <span class="post-cat-tag">{{ .Name }}</span>
               {{ end }}
               <span class="post-author">by {{ .AuthorUsername }}</span>
-              <span class="post-time">· {{ .CreatedAt | formatTime }}</span>
+              <span class="post-time">· {{ .CreatedAt }}</span>
             </div>
 
             <a href="/post/{{ .ID }}">
               <div class="post-title">{{ .Title }}</div>
             </a>
 
-            <div class="post-excerpt">{{ .Content | truncate 160 }}</div>
+            <div class="post-excerpt">{{ .Content }}</div>
 
             <div class="post-footer">
               <a class="post-stat" href="/post/{{ .ID }}#comments">

@@ -1,65 +1,31 @@
 package main
 
 import (
-	"database/sql"
 	"fmt"
-	"log"
-	"os"
-
-	_ "github.com/mattn/go-sqlite3"
-	"golang.org/x/crypto/bcrypt"
+	"html/template"
+	"net/http"
+	"forum/database"
 )
 
-var DB *sql.DB
-
-// insertioin of user name  into the data base
-func CreateUser(fullName, username, email, clearPassword string) error {
-	// encrypt password using bcrypt
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(clearPassword), bcrypt.MinCost)
+func HomeHandler(w http.ResponseWriter, r *http.Request) {
+	tmplt, err := template.ParseFiles("templates/index.html")
 	if err != nil {
-		return fmt.Errorf("failed to encrypt password: %w", err)
+		fmt.Printf("ACTUAL SYSTEM ERROR: %v\n", err)
+		http.Error(w, "HTML file not found on the server", http.StatusInternalServerError)
+		return
 	}
-
-	query := `
-		INSERT INTO users (full_name, user_name, email, password) 
-		VALUES (?, ?, ?, ?);
-	`
-
-	_, err = DB.Exec(query, fullName, username, email, string(hashedPassword))
-	if err != nil {
-		return fmt.Errorf("failed to insert user: %w", err)
-	}
-
-	return nil
+	tmplt.Execute(w, nil)
 }
 
-func initDatabase() {
-	var err error
-	DB, err = sql.Open("sqlite3", "./forum.db?_foreign_keys=on")
-	if err != nil {
-		log.Fatalf("Error opening database file: %v", err)
-	}
-
-	err = DB.Ping()
-	if err != nil {
-		log.Fatalf("Database is unreachable: %v, err")
-	}
-	fmt.Println("connected to SQLite databse successfully!")
-
-	schemaFile, err := os.ReadFile("database/schema.sql")
-	if err != nil {
-		log.Fatalf("failed to build tables from schema: %v", err)
-	}
-
-	_, err = DB.Exec(string(schemaFile))
-	if err != nil {
-		log.Fatalf("failed to build tables from schema: %V", err)
-	}
-	fmt.Println("Database tables verified and built.")
-}
 
 func main() {
-	fmt.Println("starting Forum server system...")
-	initDatabase()
-	defer DB.Close()
+	//call exported database.
+	database.Database()
+	//Close database connection when application closes
+	if database.Database != nil {
+		defer.Database.Close()
+	}
+	fmt.Println("Server is active")
+	http.HandleFunc("/", HomeHandler)
+	http.ListenAndServe(":8080", nil)
 }
