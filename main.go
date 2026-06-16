@@ -22,8 +22,8 @@ func main() {
 	//call exported database.
 	database.Database()
 	//Close database connection when application closes
-	if database.Database != nil {
-		defer.Database.Close()
+	if database.DB != nil {
+		defer database.DB.Close()
 	}
 	fmt.Println("Server is active")
 	http.HandleFunc("/", HomeHandler)
