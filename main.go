@@ -31,7 +31,7 @@ func main() {
 	fmt.Println("Server is active")
 
 	http.HandleFunc("/", HomeHandler)
-	http.HandleFunc("/register", handlers.RegisterHandler)
+	http.HandleFunc("/regiter", handlers.RegisterHandler)
 
 	http.ListenAndServe(":8080", nil)
 }
