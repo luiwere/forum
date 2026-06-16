@@ -102,11 +102,16 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func renderLoginError(w http.ResponseWriter, msg string, email string) {
+func renderLoginError(w http.ResponseWriter, msg string, email ...string) {
 	tmpl, err := template.ParseFiles("templates/login.html")
 	if err != nil {
 		http.Error(w, msg, http.StatusInternalServerError)
 		return
+	}
+
+	rememberedEmail := ""
+	if len(email) > 0 {
+		rememberedEmail = email[0]
 	}
 
 	tmpl.Execute(w, LoginPageData{
@@ -114,7 +119,7 @@ func renderLoginError(w http.ResponseWriter, msg string, email string) {
 		FormValues: struct {
 			Email string
 		}{
-			Email: email,
+			Email: rememberedEmail,
 		},
 	})
 }
