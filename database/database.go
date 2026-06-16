@@ -58,7 +58,7 @@ func initDatabase() {
 	fmt.Println("Database tables verified and built.")
 }
 
-func database() {
+func Database() {
 	fmt.Println("starting Forum server system...")
 	initDatabase()
 }
