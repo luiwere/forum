@@ -1,9 +1,12 @@
 package handlers
 
 import (
+	"crypto/rand"
 	"database/sql"
+	"encoding/hex"
 	"html/template"
 	"net/http"
+	"strings"
 	"time"
 
 	"forum/database"
@@ -32,11 +35,12 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Unable to load login page", http.StatusInternalServerError)
 			return
 		}
-		tmpl.Execute(w, nil)
+
+		tmpl.Execute(w, LoginPageData{})
 
 	case http.MethodPost:
 
-		email := r.FormValue("email")
+		email := strings.TrimSpace(r.FormValue("email"))
 		password := r.FormValue("password")
 
 		if email == "" || password == "" {
@@ -45,15 +49,14 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		var (
-			id       int
-			dbEmail  string
-			dbPass   string
+			id     int
+			dbPass string
 		)
 
 		err := database.DB.QueryRow(
-			"SELECT id, email, password FROM users WHERE email = ?",
+			"SELECT id, password FROM users WHERE email = ?",
 			email,
-		).Scan(&id, &dbEmail, &dbPass)
+		).Scan(&id, &dbPass)
 
 		if err == sql.ErrNoRows {
 			renderLoginError(w, "Invalid email or password")
@@ -76,7 +79,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 			"INSERT INTO sessions (token, user_id, expired_at) VALUES (?, ?, ?)",
 			token,
 			id,
-			time.Now().Add(24*time.Hour),
+			time.Now().Add(24*time.Hour).Format(time.RFC3339),
 		)
 
 		if err != nil {
@@ -108,5 +111,16 @@ func renderLoginError(w http.ResponseWriter, msg string) {
 
 	tmpl.Execute(w, LoginPageData{
 		Error: msg,
+		FormValues: struct {
+			Email string
+		}{
+			Email: "",
+		},
 	})
+}
+
+func generateToken() string {
+	b := make([]byte, 32)
+	rand.Read(b)
+	return hex.EncodeToString(b)
 }
