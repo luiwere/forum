@@ -32,6 +32,7 @@ func main() {
 
 	http.HandleFunc("/", HomeHandler)
 	http.HandleFunc("/regiter", handlers.RegisterHandler)
+	http.HandleFunc("/login", handlers.LoginHandler)
 
 	http.ListenAndServe(":8080", nil)
 }
