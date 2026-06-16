@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ .Post.Title }} — Forum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+ 
+<div class="shell">
+ 
+  <aside class="sidebar">
+    <a href="/" class="logo"><span>//</span> forum</a>
+ 
+    <a class="nav-link" href="/">
+      <span class="nav-dot"></span> Home
+    </a>
+    {{ if .CurrentUser }}
+    <a class="nav-link" href="/profile?tab=posts">
+      <span class="nav-dot"></span> My posts
+    </a>
+    <a class="nav-link" href="/profile?tab=liked">
+      <span class="nav-dot"></span> Liked posts
+    </a>
+    {{ end }}
+    <a class="nav-link" href="/categories">
+      <span class="nav-dot"></span> Categories
+    </a>
+ 
+    <div class="sidebar-footer">
+      {{ if .CurrentUser }}
+      <div class="user-row">
+        <div class="avatar">{{ slice .CurrentUser.Username 0 2 | upper }}</div>
+        <div>
+          <div class="user-name">{{ .CurrentUser.Username }}</div>
+          <div class="user-role">member</div>
+        </div>
+      </div>
+      <a class="nav-link" href="/logout" style="margin-top:4px">
+        <span class="nav-dot"></span> Log out
+      </a>
+      {{ else }}
+      <a class="nav-link" href="/login"><span class="nav-dot"></span> Log in</a>
+      <a class="nav-link" href="/register"><span class="nav-dot"></span> Register</a>
+      {{ end }}
+    </div>
+  </aside>
+ 
+  <main class="main">
+ 
+    <a href="/" class="back-link">&#8592; Back to posts</a>
+ 
+    <div class="post-full">
+ 
+      <div class="post-full-meta">
+        <span class="post-cat-tag">{{ .Post.CategoryName }}</span>
+        <span class="post-author">by {{ .Post.AuthorUsername }}</span>
+        <span class="post-time">· {{ .Post.CreatedAt | formatTime }}</span>
+      </div>
+ 
+      <h1 class="post-full-title">{{ .Post.Title }}</h1>
+      <div class="post-full-content">{{ .Post.Content }}</div>
+      
