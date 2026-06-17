@@ -30,6 +30,8 @@ func main() {
 
 	fmt.Println("Server is active")
 
+	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+
 	http.HandleFunc("/", HomeHandler)
 
 	http.HandleFunc("/register", handlers.RegisterHandler)
