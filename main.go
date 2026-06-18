@@ -9,7 +9,23 @@ import (
 	"forum/handlers"
 )
 
+type HomePageData struct {
+	CurrentUser interface{}
+	ActiveTab string
+	ActiveCategory string
+	Categories interface{}
+	Posts interface{}
+}
+
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
+
+	currentUser, _ := database.GetCurrentUser(r)
+
+	data := HomePageData{
+		CurrentUser: currentUser,
+		ActiveTab: "home",
+	}
+
 	tmpl, err := template.ParseFiles("templates/index.html")
 	if err != nil {
 		fmt.Printf("ACTUAL SYSTEM ERROR: %v\n", err)
@@ -17,7 +33,7 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tmpl.Execute(w, nil)
+	tmpl.Execute(w, data)
 }
 
 func main() {
@@ -39,6 +55,8 @@ func main() {
 	http.HandleFunc("/createpost", handlers.PostHandler)
 
 	http.HandleFunc("/login", handlers.LoginHandler)
+
+	http.HandleFunc("/logout", handlers.LogoutHandler)
 
 	http.ListenAndServe(":8080", nil)
 }
