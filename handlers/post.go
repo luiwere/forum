@@ -7,6 +7,8 @@ import (
 	"time"
 )
 
+var tmplt *template.Template //Global variable in oirder to give post to html page
+
 type PageData struct {
 	Categories  map[string]string // ID -> Name
 	FormValues  map[string]string // field -> value
@@ -19,6 +21,11 @@ func PostHandler(w http.ResponseWriter, r *http.Request) {
 		Categories:  map[string]string{"1": "Tech", "2": "General Discussion", "3": "Sports"},
 		FormValues:  make(map[string]string),
 		FieldErrors: make(map[string]string),
+	}
+
+	if r.Method == http.MethodGet {  //Method get to display get request to post
+		tmplt.Execute(w, "templates/createpost.html")
+		return
 	}
 
 	if r.Method == http.MethodPost {
