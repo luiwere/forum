@@ -17,6 +17,15 @@ type HomePageData struct {
 	Posts interface{}
 }
 
+func NoCacheMiddleware(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate, private")
+		w.Header().Set("Pragma", "no-cache")
+		w.Header().Set("Expires", "0")
+		next(w, r)
+	}
+}
+
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
 
 	currentUser, _ := database.GetCurrentUser(r)
@@ -48,11 +57,11 @@ func main() {
 
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
-	http.HandleFunc("/", HomeHandler)
+	http.HandleFunc("/", NoCacheMiddleware(HomeHandler))
 
 	http.HandleFunc("/register", handlers.RegisterHandler)
 
-	http.HandleFunc("/createpost", handlers.PostHandler)
+	http.HandleFunc("/createpost", (NoCacheMiddleware(handlers.PostHandler))
 
 	http.HandleFunc("/login", handlers.LoginHandler)
 
