@@ -43,7 +43,7 @@
       <a href="/" class="btn-cancel">Cancel</a>
     </div>
 
-    <form method="POST" action="/createpost" class="post-form">
+    <form method="POST" action="/create-post" class="post-form">
 
       <div class="form-group">
         <label for="title">Title</label>
@@ -60,14 +60,13 @@
       <div class="form-group">
         <label for="category">Category</label>
         <select id="category" name="category_id" required>
-          <option value="" disabled {{ if eq .FormValues.CategoryID "" }}selected{{ end }}>
-            Pick a category
-          </option>
-          {{ range .Categories }}
-          <option value="{{ .ID }}" {{ if eq $.FormValues.CategoryID .ID }}selected{{ end }}>
-            {{ .Name }}
-          </option>
-          {{ end }}
+          <option value="" disabled selected>Pick a category</option>
+          <option value="education">Education</option>
+          <option value="entertainment">Entertainment</option>
+          <option value="sports">Sports</option>
+          <option value="medicine">Medicine</option>
+          <option value="politics">Politics</option>
+          <option value="technology">Technology</option>
         </select>
       </div>
 
