@@ -30,14 +30,7 @@
     </a>
 
     <div class="sidebar-footer">
-      <div class="user-row">
-        <div class="avatar">{{ slice .CurrentUser.Username 0 2 | upper }}</div>
-        <div>
-          <div class="user-name">{{ .CurrentUser.Username }}</div>
-          <div class="user-role">member</div>
-        </div>
-      </div>
-      <a class="nav-link" href="/logout" style="margin-top:4px">
+      <a class="nav-link" href="/logout">
         <span class="nav-dot"></span> Log out
       </a>
     </div>
@@ -50,11 +43,7 @@
       <a href="/" class="btn-cancel">Cancel</a>
     </div>
 
-    {{ if .Error }}
-    <div class="form-error-banner">{{ .Error }}</div>
-    {{ end }}
-
-    <form method="POST" action="/create-post" class="post-form">
+    <form method="POST" action="/createpost" class="post-form">
 
       <div class="form-group">
         <label for="title">Title</label>
@@ -66,9 +55,6 @@
           value="{{ .FormValues.Title }}"
           required
         />
-        {{ if .FieldErrors.Title }}
-        <span class="field-error">{{ .FieldErrors.Title }}</span>
-        {{ end }}
       </div>
 
       <div class="form-group">
@@ -83,9 +69,6 @@
           </option>
           {{ end }}
         </select>
-        {{ if .FieldErrors.Category }}
-        <span class="field-error">{{ .FieldErrors.Category }}</span>
-        {{ end }}
       </div>
 
       <div class="form-group">
@@ -97,9 +80,6 @@
           rows="10"
           required
         >{{ .FormValues.Content }}</textarea>
-        {{ if .FieldErrors.Content }}
-        <span class="field-error">{{ .FieldErrors.Content }}</span>
-        {{ end }}
       </div>
 
       <div class="form-actions">
