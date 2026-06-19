@@ -60,7 +60,7 @@ func main() {
 
 	http.HandleFunc("/register", handlers.RegisterHandler)
 
-	http.HandleFunc("/createpost", (NoCacheMiddleware(handlers.PostHandler))
+	http.HandleFunc("/createpost", NoCacheMiddleware(handlers.PostHandler))
 
 	http.HandleFunc("/login", handlers.LoginHandler)
 
