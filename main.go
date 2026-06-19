@@ -44,7 +44,7 @@ func main() {
 		defer database.DB.Close()
 	}
 
-	fmt.Println("Server is active")
+	fmt.Println("Server is active, visit: http://localhost:8080")
 
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
