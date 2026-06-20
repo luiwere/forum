@@ -2,18 +2,18 @@ package main
 
 import (
 	"fmt"
-	"html/template"
-	"net/http"
 	"forum/database"
 	"forum/handlers"
+	"html/template"
+	"net/http"
 )
 
 type HomePageData struct {
-	CurrentUser interface{}
-	ActiveTab string
+	CurrentUser    interface{}
+	ActiveTab      string
 	ActiveCategory string
-	Categories interface{}
-	Posts interface{}
+	Categories     interface{}
+	Posts          interface{}
 }
 
 func NoCacheMiddleware(next http.HandlerFunc) http.HandlerFunc {
@@ -26,12 +26,17 @@ func NoCacheMiddleware(next http.HandlerFunc) http.HandlerFunc {
 }
 
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
-
 	currentUser, _ := database.GetCurrentUser(r)
+
+	posts, err := database.GetAllPosts()
+	if err != nil {
+		fmt.Println("Error fetching posts:", err)
+	}
 
 	data := HomePageData{
 		CurrentUser: currentUser,
-		ActiveTab: "home",
+		ActiveTab:   "home",
+		Posts:       posts,
 	}
 
 	tmpl, err := template.ParseFiles("templates/index.html")
