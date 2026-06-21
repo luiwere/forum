@@ -12,6 +12,7 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	postIDstring := r.FormValue("post_id")
 	if postIDstring == "" {
 		http.Error(w, "Missing post ID in link reference", http.StatusBadRequest)
+		return
 	}
 
 	postID, err := strconv.Atoi(postIDstring)
@@ -47,6 +48,6 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	http.Redirect(w, r, "/post?id="+postIDstring, http.StatusSeeOther)
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 
 }
