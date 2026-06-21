@@ -71,5 +71,7 @@ func main() {
 
 	http.HandleFunc("/logout", handlers.LogoutHandler)
 
+	http.HandleFunc("/create-comment", handlers.CreateCommentHandler)
+
 	http.ListenAndServe(":8080", nil)
 }
