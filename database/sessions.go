@@ -2,6 +2,7 @@ package database
 
 import (
 	"database/sql"
+	"fmt"
 	"net/http"
 )
 
@@ -19,6 +20,7 @@ func GetCurrentUser(r *http.Request) (*User, error) {
 
 	var user User
 
+	//Select query
 	query := `
 		SELECT u.id, u.user_name, u.email
 		FROM users u
@@ -41,4 +43,13 @@ func GetCurrentUser(r *http.Request) (*User, error) {
 	}
 
 	return &user, nil
+}
+
+func GetUserIDByToken(token string) (int, error) {
+	var userID int
+	_, err := DB.Exec(`SELECT user_id FROM sessions WHERE token = ? AND expired_at > CURRENT_TIMESTAMP`)
+	if err != nil {
+		fmt.Errorf("Error fetching user_id %y", err)
+	}
+	return userID, err
 }
