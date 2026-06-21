@@ -17,6 +17,7 @@
     }
 
     /* Form Container */
+
     form {
       background: #ffffff;
       padding: 30px;
@@ -26,12 +27,10 @@
       max-width: 500px;
     }
 
-    /* Form Groups */
     form > div {
       margin-bottom: 20px;
     }
 
-    /* Labels */
     label {
       display: block;
       font-weight: 500;
@@ -39,7 +38,6 @@
       font-size: 14px;
     }
 
-    /* Inputs, Selects, and Textareas */
     input[type="text"],
     select,
     textarea {
@@ -53,7 +51,6 @@
       font-family: inherit;
     }
 
-    /* Focus states */
     input:focus,
     select:focus,
     textarea:focus {
@@ -62,13 +59,11 @@
       box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
     }
 
-    /* Textarea specific sizing */
     textarea {
       resize: vertical;
       min-height: 120px;
     }
 
-    /* Submit Button */
     button[type="submit"] {
       width: 100%;
       background-color: #0066cc;
@@ -85,11 +80,41 @@
     button[type="submit"]:hover {
       background-color: #0052a3;
     }
+
+    .form-error-banner {
+      background-color: #fdecea;
+      border: 1px solid #f5c2c0;
+      color: #b32318;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .field-error-text {
+      display: block;
+      color: #c0392b;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .input-error {
+      border-color: #e0857d !important;
+    }
+
+    .input-error:focus {
+      border-color: #c0392b !important;
+      box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.1) !important;
+    }
   </style>
 </head>
 <body>
 
 <form method="POST" action="/createpost">
+
+  {{ if .Error }}
+  <div class="form-error-banner">{{ .Error }}</div>
+  {{ end }}
 
   <div>
     <label for="title">Title</label>
@@ -98,13 +123,22 @@
       id="title"
       name="title"
       value="{{ index .FormValues "title" }}"
+      class="{{ if index .FieldErrors "title" }}input-error{{ end }}"
       required
     />
+    {{ if index .FieldErrors "title" }}
+    <span class="field-error-text">{{ index .FieldErrors "title" }}</span>
+    {{ end }}
   </div>
 
   <div>
     <label for="category">Category</label>
-    <select id="category" name="category" required>
+    <select
+      id="category"
+      name="category"
+      class="{{ if index .FieldErrors "category" }}input-error{{ end }}"
+      required
+    >
       <option value="" disabled {{ if eq (index .FormValues "category") "" }}selected{{ end }}>
         Pick a category
       </option>
@@ -114,6 +148,9 @@
       </option>
       {{ end }}
     </select>
+    {{ if index .FieldErrors "category" }}
+    <span class="field-error-text">{{ index .FieldErrors "category" }}</span>
+    {{ end }}
   </div>
 
   <div>
@@ -122,8 +159,12 @@
       id="content"
       name="content"
       rows="10"
+      class="{{ if index .FieldErrors "content" }}input-error{{ end }}"
       required
     >{{ index .FormValues "content" }}</textarea>
+    {{ if index .FieldErrors "content" }}
+    <span class="field-error-text">{{ index .FieldErrors "content" }}</span>
+    {{ end }}
   </div>
 
   <div>
