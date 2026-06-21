@@ -12,8 +12,8 @@ type HomePageData struct {
 	CurrentUser    interface{}
 	ActiveTab      string
 	ActiveCategory string
-	Categories     interface{}
-	Posts          interface{}
+	Categories     []string
+	Posts          []database.Post
 }
 
 func NoCacheMiddleware(next http.HandlerFunc) http.HandlerFunc {
@@ -25,6 +25,15 @@ func NoCacheMiddleware(next http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
+func anyCategoryMatches(activeCategoryName string, postCategories []database.Category) bool {
+	for _, cat := range postCategories {
+		if cat.Name == activeCategoryName {
+			return true
+		}
+	}
+	return false
+}
+
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
 	currentUser, _ := database.GetCurrentUser(r)
 
@@ -33,13 +42,22 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		fmt.Println("Error fetching posts:", err)
 	}
 
-	data := HomePageData{
-		CurrentUser: currentUser,
-		ActiveTab:   "home",
-		Posts:       posts,
+	allCategories, err := database.GetAllCategories()
+	if err != nil {
+		fmt.Println("Error fetching categories:", err)
 	}
 
-	tmpl, err := template.ParseFiles("templates/index.html")
+	clickedCategory := r.URL.Query().Get("category")
+
+	data := HomePageData{
+		CurrentUser:    currentUser,
+		ActiveTab:      "home",
+		Posts:          posts,
+		Categories:     allCategories,
+		ActiveCategory: clickedCategory,
+	}
+
+	tmpl, err := template.New("index.html").Funcs(template.FuncMap{"anyCategoryMatches": anyCategoryMatches}).ParseFiles("templates/index.html")
 	if err != nil {
 		fmt.Printf("ACTUAL SYSTEM ERROR: %v\n", err)
 		http.Error(w, "HTML file not found on the server", http.StatusInternalServerError)
