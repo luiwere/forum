@@ -9,7 +9,7 @@ import (
 )
 
 func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
-	postIDstring := r.URL.Query().Get("id")
+	postIDstring := r.FormValue("post_id")
 	if postIDstring == "" {
 		http.Error(w, "Missing post ID in link reference", http.StatusBadRequest)
 	}
