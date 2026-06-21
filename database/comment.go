@@ -6,7 +6,7 @@ import "fmt"
 func CreateComment(userID int, post_id int, content string) error {
 	_, err := DB.Exec(`INSERT INTO comments (user_id, post_id, content) VALUES (?, ?, ?)`, userID, post_id, content)
 	if err != nil {
-		fmt.Errorf("Error creating post comment %y", err)
+		return fmt.Errorf("error creating post comment: %w", err)
 	}
 	return nil
 }
