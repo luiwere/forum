@@ -15,7 +15,7 @@ import (
 )
 
 type LoginPageData struct {
-	Error string
+	Error      string
 	FormValues struct {
 		Email string
 	}
@@ -74,6 +74,15 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
 		// create session
 		token := generateToken()
+
+		//Delete old sessions from other browsers (log out other sessions on different browsers)
+		_, err = database.DB.Exec(
+			"DELETE FROM sessions WHERE user_id = ?",
+			id,
+		)
+		if err != nil {
+			renderLoginError(w, "Server error clearing old session in old browser")
+		}
 
 		_, err = database.DB.Exec(
 			"INSERT INTO sessions (token, user_id, expired_at) VALUES (?, ?, ?)",
