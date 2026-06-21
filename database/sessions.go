@@ -2,6 +2,7 @@ package database
 
 import (
 	"database/sql"
+	"fmt"
 	"net/http"
 	"time"
 )
@@ -47,16 +48,26 @@ func GetCurrentUser(r *http.Request) (*User, error) {
 
 func GetUserIDByToken(token string) (int, error) {
 	var userID int
+	var expiredAtStr string
 
-	query := `SELECT user_id FROM sessions WHERE token = ? AND expired_at >  `
+	// Fetch only the user_id and raw text string from SQLite, remove sql time calculations
+	query := `SELECT user_id, expired_at FROM sessions WHERE token = ?`
 
-	//time setup so that comments work changed the time format to match login time
-	currentTimeString := time.Now().Format(time.RFC3339)
-
-	//removed db.exec and changed to query row
-	err := DB.QueryRow(query, token, currentTimeString).Scan(&userID)
+	err := DB.QueryRow(query, token).Scan(&userID, &expiredAtStr)
 	if err != nil {
 		return 0, err
 	}
-	return userID, err
+
+	//Safely parse the timestamp using Go's native clock engine instead of SQLite
+	expiredAt, err := time.Parse(time.RFC3339, expiredAtStr)
+	if err != nil {
+		expiredAt, err = time.Parse("2006-01-02 15:04:05", expiredAtStr)
+	}
+
+	//If parsing time failed return this error
+	if err != nil || time.Now().After(expiredAt) {
+		return 0, fmt.Errorf("session token has expired or is invalid")
+	}
+
+	return userID, nil
 }
