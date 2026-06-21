@@ -2,8 +2,8 @@ package database
 
 import (
 	"database/sql"
-	"fmt"
 	"net/http"
+	"time"
 )
 
 type User struct {
@@ -47,9 +47,16 @@ func GetCurrentUser(r *http.Request) (*User, error) {
 
 func GetUserIDByToken(token string) (int, error) {
 	var userID int
-	_, err := DB.Exec(`SELECT user_id FROM sessions WHERE token = ? AND expired_at > CURRENT_TIMESTAMP`)
+
+	query := `SELECT user_id FROM sessions WHERE token = ? AND expired_at >  `
+
+	//time setup so that comments work changed the time format to match login time
+	currentTimeString := time.Now().Format(time.RFC3339)
+
+	//removed db.exec and changed to query row
+	err := DB.QueryRow(query, token, currentTimeString).Scan(&userID)
 	if err != nil {
-		fmt.Errorf("Error fetching user_id %y", err)
+		return 0, err
 	}
 	return userID, err
 }
