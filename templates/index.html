@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Forum</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com/css2?family=Sora:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
@@ -120,19 +120,47 @@
 
             <div class="post-footer">
               <a class="post-stat" href="/post/{{ .ID }}#comments">
-                &#9661; {{ .CommentCount }} comments
+                ▽ {{ .CommentCount }} comments
               </a>
               <span class="post-stat">
-                &#9825; {{ .LikeCount }} likes
+                ♡ {{ .LikeCount }} likes
               </span>
             </div>
+            
+            <div class="comments-display-list" style="margin-top: 15px; padding-top: 10px; border-top: 1px dashed #ddd;">
+              {{ range .Comments }}
+              <div class="comment-item" style="font-size: 13px; margin-bottom: 8px; background: #f9f9f9; padding: 6px 10px; border-radius: 4px;">
+                <strong style="color: #333;">{{ .AuthorUsername }}:</strong> 
+                <span style="color: #555;">{{ .Content }}</span>
+                <span style="color: #999; font-size: 11px; float: right;">{{ .CreatedAt }}</span>
+              </div>
+              {{ else }}
+              <p style="font-size: 12px; color: #aaa; margin: 5px 0;">No comments on this post yet.</p>
+              {{ end }}
+            </div>
+
+            <!-- Comment Input Box Area -->
+            <div class="quick-comment-box" style="margin-top: 10px; border-top: 1px solid #eee; padding-top: 12px;">
+              {{ if $.CurrentUser }}
+                <form action="/create-comment" method="POST" style="display: flex; gap: 8px;">
+                  <input type="hidden" name="post_id" value="{{ .ID }}" />
+                  <textarea name="content" placeholder="Write a quick comment..." required style="flex-grow: 1; resize: none; padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; height: 32px;"></textarea>
+                  <button type="submit" style="padding: 0 12px; background: #000; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 13px;">Reply</button>
+                </form>
+              {{ else }}
+                <p style="font-size: 12px; color: #777; margin: 0;">
+                  Want to leave a reply? <a href="/login" style="color: #000; font-weight: 500; text-decoration: underline;">Log in to your account</a>.
+                </p>
+              {{ end }}
+            </div>
+
           </div>
 
         </div>
         {{ end }}
       {{ else }}
       <div class="empty">
-        <div class="empty-icon">&#9636;</div>
+        <div class="empty-icon">▤</div>
         <p>No posts yet.</p>
       </div>
       {{ end }}
