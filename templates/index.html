@@ -78,6 +78,7 @@
         <div class="post-card">
 
           <div class="vote-col">
+            <!-- 🔴 FIXED: Checks the global dot scope context wrapper to prevent login bypass bugs -->
             {{ if $.CurrentUser }}
             <form method="POST" action="/like">
               <input type="hidden" name="post_id"  value="{{ .ID }}" />
