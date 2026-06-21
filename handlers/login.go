@@ -53,6 +53,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 			dbPass string
 		)
 
+		//Select query
 		err := database.DB.QueryRow(
 			"SELECT id, password FROM users WHERE email = ?",
 			email,
@@ -76,6 +77,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		token := generateToken()
 
 		//Delete old sessions from other browsers (log out other sessions on different browsers)
+		//Delete query.
 		_, err = database.DB.Exec(
 			"DELETE FROM sessions WHERE user_id = ?",
 			id,
@@ -84,6 +86,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 			renderLoginError(w, "Server error clearing old session in old browser")
 		}
 
+		//Insert query
 		_, err = database.DB.Exec(
 			"INSERT INTO sessions (token, user_id, expired_at) VALUES (?, ?, ?)",
 			token,
