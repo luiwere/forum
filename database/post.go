@@ -7,6 +7,12 @@ type Category struct {
 	Name string
 }
 
+type Comment struct {
+	AuthorUsername string
+	Content        string
+	CreatedAt      string
+}
+
 type Post struct {
 	ID             int
 	Title          string
@@ -19,8 +25,11 @@ type Post struct {
 	Score          int
 	UserLiked      bool
 	UserDisliked   bool
+	Comments       []Comment
 }
 
+// Query that creates posts to the
+// Insert Query
 func CreatePost(userID int, title, content string) error {
 	_, err := DB.Exec(`INSERT INTO posts (title, body, user_id) VALUES (?, ?, ?)`, title, content, userID)
 	if err != nil {
@@ -29,6 +38,8 @@ func CreatePost(userID int, title, content string) error {
 	return nil
 }
 
+// Query that gives all the posts to the index.html
+// Select query
 func GetAllPosts() ([]Post, error) {
 	rows, err := DB.Query(`
 		SELECT p.id, p.title, p.body, p.created_at, u.user_name
@@ -47,6 +58,29 @@ func GetAllPosts() ([]Post, error) {
 		if err := rows.Scan(&p.ID, &p.Title, &p.Content, &p.CreatedAt, &p.AuthorUsername); err != nil {
 			return nil, err
 		}
+		commentRows, err := DB.Query(`
+			SELECT u.user_name, c.content, c.created_at 
+			FROM comments c
+			JOIN users u ON c.user_id = u.id
+			WHERE c.post_id = ?
+			ORDER BY c.created_at ASC`,
+			p.ID,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to fetch comments for post %d: %w", p.ID, err)
+		}
+
+		// Loop through the comments and add them to the individual post structure
+		for commentRows.Next() {
+			var com Comment
+			if err := commentRows.Scan(&com.AuthorUsername, &com.Content, &com.CreatedAt); err != nil {
+				commentRows.Close()
+				return nil, err
+			}
+			p.Comments = append(p.Comments, com)
+		}
+		commentRows.Close()
+
 		posts = append(posts, p)
 	}
 	return posts, rows.Err()
