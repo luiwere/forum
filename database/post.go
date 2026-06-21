@@ -63,9 +63,26 @@ func GetAllPosts() ([]Post, error) {
 	var posts []Post
 	for rows.Next() {
 		var p Post
-		//Now include the comments and like counter
+		//Comments and like counter included in implementiation
 		if err := rows.Scan(&p.ID, &p.Title, &p.Content, &p.CreatedAt, &p.AuthorUsername, &p.CommentCount, &p.Score, &p.LikeCount); err != nil {
 			return nil, err
+		}
+
+		catRows, err := DB.Query(`
+			SELECT c.id, c.name 
+			FROM categories c
+			JOIN post_categories pc ON pc.category_id = c.id
+			WHERE pc.post_id = ?`,
+			p.ID,
+		)
+		if err == nil {
+			for catRows.Next() {
+				var cat Category
+				if err := catRows.Scan(&cat.ID, &cat.Name); err == nil {
+					p.Categories = append(p.Categories, cat)
+				}
+			}
+			catRows.Close()
 		}
 
 		//fetch comments for each specific post
@@ -95,4 +112,22 @@ func GetAllPosts() ([]Post, error) {
 		posts = append(posts, p)
 	}
 	return posts, rows.Err()
+}
+
+// Get category names from the db
+func GetAllCategories() ([]string, error) {
+	rows, err := DB.Query("SELECT name FROM categories ORDER BY name ASC")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var categories []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err == nil {
+			categories = append(categories, name)
+		}
+	}
+	return categories, nil
 }
