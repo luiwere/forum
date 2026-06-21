@@ -44,6 +44,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		
 		err := database.CreateUser(
 			"",
 			username,
