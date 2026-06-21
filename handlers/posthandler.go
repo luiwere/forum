@@ -10,7 +10,6 @@ import (
 	"forum/database"
 )
 
-
 type PageData struct {
 	Categories  map[string]string // ID -> Name
 	FormValues  map[string]string // field -> value
@@ -20,7 +19,7 @@ type PageData struct {
 
 func PostHandler(w http.ResponseWriter, r *http.Request) {
 	data := PageData{
-		Categories:  map[string]string{"1": "Go", "2": "Web Dev"},
+		Categories:  map[string]string{"1": "Lifestyle", "2": "Football", "3": "Politics", "4": "Games", "5": "Health", "6": "Friends", "7": "Family"},
 		FormValues:  make(map[string]string),
 		FieldErrors: make(map[string]string),
 	}
@@ -75,7 +74,7 @@ func PostHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		http.Redirect(w, r, "/", http.StatusSeeOther)
-		return  
+		return
 	}
 
 	http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
