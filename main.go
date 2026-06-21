@@ -73,5 +73,7 @@ func main() {
 
 	http.HandleFunc("/create-comment", handlers.CreateCommentHandler)
 
+	http.HandleFunc("/like", handlers.LikeHandler)
+
 	http.ListenAndServe(":8080", nil)
 }
