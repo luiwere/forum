@@ -8,14 +8,15 @@ type Category struct {
 }
 
 type Comment struct {
-	ID int
+	ID             int
 	AuthorUsername string
 	Content        string
 	CreatedAt      string
-	LikeCount		int
-	DislikeCount	int
-	UserLiked		bool
-	UserDisliked	bool
+	Score          int
+	LikeCount      int
+	DislikeCount   int
+	UserLiked      bool
+	UserDisliked   bool
 }
 
 type Post struct {
@@ -109,9 +110,10 @@ func GetAllPosts(userID int) ([]Post, error) {
 		commentRows, err := DB.Query(`
 			SELECT 
 				c.id, u.user_name, c.content, c.created_at,
-				COALESCE(SUM(CASE WHEN r.reaction_type = 'like'    THEN 1 ELSE 0 END), 0) AS like_count,
+				COALESCE(SUM(CASE WHEN r.reaction_type = 'like' THEN 1 WHEN r.reaction_type = 'dislike' THEN -1 ELSE 0 END), 0) AS score,
+				COALESCE(SUM(CASE WHEN r.reaction_type = 'like' THEN 1 ELSE 0 END), 0) AS like_count,
 				COALESCE(SUM(CASE WHEN r.reaction_type = 'dislike' THEN 1 ELSE 0 END), 0) AS dislike_count,
-				COALESCE(MAX(CASE WHEN r.user_id = ? AND r.reaction_type = 'like'    THEN 1 ELSE 0 END), 0) AS user_liked,
+				COALESCE(MAX(CASE WHEN r.user_id = ? AND r.reaction_type = 'like' THEN 1 ELSE 0 END), 0) AS user_liked,
 				COALESCE(MAX(CASE WHEN r.user_id = ? AND r.reaction_type = 'dislike' THEN 1 ELSE 0 END), 0) AS user_disliked
 			FROM comments c
 			JOIN users u ON c.user_id = u.id
@@ -129,7 +131,7 @@ func GetAllPosts(userID int) ([]Post, error) {
 		// Loop through the comments and add them to the individual post structure
 		for commentRows.Next() {
 			var com Comment
-			if err := commentRows.Scan(&com.ID, &com.AuthorUsername, &com.Content, &com.CreatedAt, &com.LikeCount, &com.DislikeCount, &com.UserLiked, &com.UserDisliked); err != nil {
+			if err := commentRows.Scan(&com.ID, &com.AuthorUsername, &com.Content, &com.CreatedAt, &com.Score, &com.LikeCount, &com.DislikeCount, &com.UserLiked, &com.UserDisliked); err != nil {
 				commentRows.Close()
 				return nil, err
 			}
