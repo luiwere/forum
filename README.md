@@ -243,8 +243,41 @@ go get golang.org/x/crypto/bcrypt
 
 ---
 
-## Authors
+## Prerequisites
+- Docker installed and the daemon running
+- Optional: permission to run Docker without sudo (user in `docker` group) or use `sudo` prefix
+- (Optional) Podman for rootless containers
 
+## Build the Docker image
+Run from the project root (where the Dockerfile is)
+docker build -t forum:latest .
+
+## Run the container
+- docker run --rm -p 8080:8080 forum:latest
+
+## Run detached
+docker run -d --name forum -p 8080:8080 forum:latest
+# view logs:
+docker logs -f forum
+# stop:
+docker stop forum
+
+## Persist the SQLite database (recommended)
+# Mount host file (overwrites image DB)
+docker run -d --name forum -p 8080:8080 \
+  -v "$(pwd)/forum.db:/app/forum.db" \
+  forum:latest
+
+# Or mount database folder read-write
+docker run -d --name forum -p 8080:8080 \
+  -v "$(pwd)/database:/app/database" \
+  -v "$(pwd)/forum.db:/app/forum.db" \
+  forum:latest
+
+  ## Running without sudo
+ - sudo usermod -aG docker $user && newgrp docker
+  
+## AuthorsG
 lwere
 rrouwelng
 rowairi
