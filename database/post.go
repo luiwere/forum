@@ -30,12 +30,25 @@ type Post struct {
 
 // Query that creates posts to the
 // Insert Query
-func CreatePost(userID int, title, content string) error {
-	_, err := DB.Exec(`INSERT INTO posts (title, body, user_id) VALUES (?, ?, ?)`, title, content, userID)
+func CreatePost(userID int, title, content string) (int64, error) {
+	result, err := DB.Exec(
+		`INSERT INTO posts (title, body, user_id)
+		 VALUES (?, ?, ?)`,
+		title,
+		content,
+		userID,
+	)
+
 	if err != nil {
-		return fmt.Errorf("failed to create post: %w", err)
+		return 0, fmt.Errorf("failed to create post: %w", err)
 	}
-	return nil
+
+	postID, err := result.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+
+	return postID, nil
 }
 
 // Query that gives all the posts to the index.html
@@ -130,4 +143,50 @@ func GetAllCategories() ([]string, error) {
 		}
 	}
 	return categories, nil
+}
+
+func AddPostCategory(postID int64, categoryID string) error {
+	_, err := DB.Exec(`
+		INSERT INTO post_categories
+		(post_id, category_id)
+		VALUES (?, ?)
+	`, postID, categoryID)
+
+	return err
+}
+
+func GetCategoriesForForm() (map[string]string, error) {
+	rows, err := DB.Query(`
+		SELECT id, name
+		FROM categories
+		ORDER BY name ASC
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	categories := make(map[string]string)
+
+	for rows.Next() {
+		var id string
+		var name string
+
+		if err := rows.Scan(&id, &name); err != nil {
+			return nil, err
+		}
+
+		categories[id] = name
+	}
+
+	return categories, nil
+}
+
+func CreateCategory(name string) error {
+	_, err := DB.Exec(`
+		INSERT INTO categories(name)
+		VALUES (?)
+	`, name)
+
+	return err
 }

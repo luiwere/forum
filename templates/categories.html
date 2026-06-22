@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Categories</title>
+</head>
+<body>
+
+<h1>Manage Categories</h1>
+
+<form method="POST" action="/categories">
+
+    <input
+        type="text"
+        name="name"
+        placeholder="New category"
+        required
+    >
+
+    <button type="submit">
+        Add Category
+    </button>
+
+</form>
+
+<hr>
+
+<h2>Existing Categories</h2>
+
+<ul>
+{{ range $id, $name := .Categories }}
+    <li>{{ $name }}</li>
+{{ end }}
+</ul>
+
+</body>
+</html>

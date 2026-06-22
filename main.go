@@ -93,5 +93,7 @@ func main() {
 
 	http.HandleFunc("/like", handlers.LikeHandler)
 
+	http.HandleFunc("/categories", handlers.CategoriesHandler)
+
 	http.ListenAndServe(":8080", nil)
 }

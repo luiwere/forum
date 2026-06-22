@@ -18,8 +18,14 @@ type PageData struct {
 }
 
 func PostHandler(w http.ResponseWriter, r *http.Request) {
+	cats, err := database.GetCategoriesForForm()
+	if err != nil {
+		http.Error(w, "Failed to load categories", http.StatusInternalServerError)
+		return
+	}
+
 	data := PageData{
-		Categories:  map[string]string{"1": "Lifestyle", "2": "Football", "3": "Politics", "4": "Games", "5": "Health", "6": "Friends", "7": "Family"},
+		Categories:  cats,
 		FormValues:  make(map[string]string),
 		FieldErrors: make(map[string]string),
 	}
@@ -67,9 +73,26 @@ func PostHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		if err := database.CreatePost(currentUser.ID, title, content); err != nil {
+		postID, err := database.CreatePost(
+			currentUser.ID,
+			title,
+			content,
+		)
+
+		if err != nil {
 			http.Error(w, "Failed to save post", http.StatusInternalServerError)
 			fmt.Println("Error creating post:", err)
+			return
+		}
+
+		err = database.AddPostCategory(
+			postID,
+			category,
+		)
+
+		if err != nil {
+			http.Error(w, "Failed to save category", http.StatusInternalServerError)
+			fmt.Println("Error creating post category:", err)
 			return
 		}
 
