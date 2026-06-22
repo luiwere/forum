@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liked Posts — Forum</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="logo"><span>//</span> forum</div>
+
+    <a class="nav-link" href="/">
+      <span class="nav-dot"></span> Home
+    </a>
+    <a class="nav-link" href="/myposts">
+      <span class="nav-dot"></span> My posts
+    </a>
+    <a class="nav-link active" href="/likedposts">
+      <span class="nav-dot"></span> Liked posts
+    </a>
+    <a class="nav-link" href="/categories">
+      <span class="nav-dot"></span> Categories
+    </a>
+
+    <div class="sidebar-footer">
+      {{ if .CurrentUser }}
+      <div class="user-row">
+        <div class="avatar">{{ slice .CurrentUser.Username 0 2 }}</div>
+        <div>
+          <div class="user-name">{{ .CurrentUser.Username }}</div>
+          <div class="user-role">member</div>
+        </div>
+      </div>
+      <a class="nav-link" href="/logout" style="margin-top:4px">
+        <span class="nav-dot"></span> Log out
+      </a>
+      {{ else }}
+      <a class="nav-link" href="/login"><span class="nav-dot"></span> Log in</a>
+      <a class="nav-link" href="/register"><span class="nav-dot"></span> Register</a>
+      {{ end }}
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="topbar">
+      <h1 class="page-title">Liked Posts</h1>
+    </div>
+
+    <div class="feed">
+      {{ if .Posts }}
+        {{ range .Posts }}
+        <div class="post-card">
+
+          <div class="post-body">
+            <div class="post-meta">
+              {{ range .Categories }}
+              <span class="post-cat-tag">{{ .Name }}</span>
+              {{ end }}
+              <span class="post-time">{{ .CreatedAt }}</span>
+            </div>
+
+            <a href="/post/{{ .ID }}">
+              <div class="post-title">{{ .Title }}</div>
+            </a>
+
+            <div class="post-excerpt">{{ .Content }}</div>
+
+            <div class="post-footer">
+              <a class="post-stat" href="/post/{{ .ID }}#comments">
+                ▽ {{ .CommentCount }} comments
+              </a>
+              <span class="post-stat">♡ {{ .LikeCount }} likes</span>
+              <span class="post-stat">↑ {{ .Score }} score</span>
+            </div>
+          </div>
+
+        </div>
+        {{ end }}
+      {{ else }}
+      <div class="empty">
+        <div class="empty-icon">▤</div>
+        <p>You haven't liked any posts yet.</p>
+      </div>
+      {{ end }}
+    </div>
+
+  </main>
+</div>
+
+</body>
+</html>
