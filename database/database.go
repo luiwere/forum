@@ -33,20 +33,20 @@ func CreateUser(fullName, username, email, clearPassword string) error {
 	return nil
 }
 
-func initDatabase() {
+func initDatabase(dsn string, schemapath string) {
 	var err error
-	DB, err = sql.Open("sqlite3", "./forum.db?_foreign_keys=on")
+	DB, err = sql.Open("sqlite3", dsn)
 	if err != nil {
 		log.Fatalf("Error opening database file: %v", err)
 	}
 
 	err = DB.Ping()
 	if err != nil {
-		log.Fatalf("Database is unreachable: %v, err")
+		log.Fatalf("Database is unreachable: %v", err)
 	}
 	fmt.Println("connected to SQLite databse successfully!")
 
-	schemaFile, err := os.ReadFile("database/schema.sql")
+	schemaFile, err := os.ReadFile(schemapath)
 	if err != nil {
 		log.Fatalf("failed to build tables from schema: %v", err)
 	}
@@ -60,5 +60,7 @@ func initDatabase() {
 
 func Database() {
 	fmt.Println("starting Forum server system...")
-	initDatabase()
+	initDatabase("./forum.db?_foreign_keys=on", "database/schema.sql")
 }
+
+
