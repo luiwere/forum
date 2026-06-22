@@ -11,9 +11,9 @@ import (
 )
 
 type PageData struct {
-	Categories  map[string]string // ID -> Name
-	FormValues  map[string]string // field -> value
-	FieldErrors map[string]string // field -> error message
+	Categories  map[string]string  //ID -> Name
+	FormValues  map[string]string  // field -> value
+	FieldErrors map[string]string  // field -> error message
 	Error       string
 }
 
@@ -41,19 +41,19 @@ func PostHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		//Change categories to slice of strings 
 		title := strings.TrimSpace(r.FormValue("title"))
-		category := strings.TrimSpace(r.FormValue("category"))
+		categoryIDs := r.Form["category_ids"]
 		content := strings.TrimSpace(r.FormValue("content"))
 
 		data.FormValues["title"] = title
-		data.FormValues["category"] = category
 		data.FormValues["content"] = content
 
 		if len(title) < 5 {
 			data.FieldErrors["title"] = "Title too short."
 		}
-		if category == "" {
-			data.FieldErrors["category"] = "Pick a category."
+		if len(categoryIDs) == 0 {
+			data.FieldErrors["categories"] = "Pick at least one category."
 		}
 		if content == "" {
 			data.FieldErrors["content"] = "Content cannot be empty."
@@ -66,34 +66,25 @@ func PostHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		//replaced the previous post to db saving logic.
 		currentUser, err := database.GetCurrentUser(r)
 		if err != nil || currentUser == nil {
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
 		}
 
-		postID, err := database.CreatePost(
-			currentUser.ID,
-			title,
-			content,
-		)
-
+		postID, err := database.CreatePost(currentUser.ID, title, content)
 		if err != nil {
 			http.Error(w, "Failed to save post", http.StatusInternalServerError)
 			fmt.Println("Error creating post:", err)
 			return
 		}
 
-		err = database.AddPostCategory(
-			postID,
-			category,
-		)
-
-		if err != nil {
-			http.Error(w, "Failed to save category", http.StatusInternalServerError)
-			fmt.Println("Error creating post category:", err)
-			return
+		for _, catID := range categoryIDs {
+			if err := database.AddPostCategory(postID, catID); err != nil {
+				http.Error(w, "Failed to save category", http.StatusInternalServerError)
+				fmt.Println("Error saving category:", err)
+				return
+			}
 		}
 
 		http.Redirect(w, r, "/", http.StatusSeeOther)
