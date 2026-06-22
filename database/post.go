@@ -8,9 +8,14 @@ type Category struct {
 }
 
 type Comment struct {
+	ID int
 	AuthorUsername string
 	Content        string
 	CreatedAt      string
+	LikeCount		int
+	DislikeCount	int
+	UserLiked		bool
+	UserDisliked	bool
 }
 
 type Post struct {
@@ -100,13 +105,19 @@ func GetAllPosts() ([]Post, error) {
 
 		//fetch comments for each specific post
 		commentRows, err := DB.Query(`
-			SELECT u.user_name, c.content, c.created_at 
+			SELECT 
+				c.id, u.user_name, c.content, c.created_at,
+				COALESCE(SUM(CASE WHEN r.reaction_type = 'like'    THEN 1 ELSE 0 END), 0) AS like_count,
+				COALESCE(SUM(CASE WHEN r.reaction_type = 'dislike' THEN 1 ELSE 0 END), 0) AS dislike_count
 			FROM comments c
 			JOIN users u ON c.user_id = u.id
+			LEFT JOIN reactions r ON r.target_id = c.id AND r.target_type = 'comment'
 			WHERE c.post_id = ?
+			GROUP BY c.id
 			ORDER BY c.created_at ASC`,
 			p.ID,
 		)
+		
 		if err != nil {
 			return nil, fmt.Errorf("failed to fetch comments for post %d: %w", p.ID, err)
 		}
@@ -114,7 +125,7 @@ func GetAllPosts() ([]Post, error) {
 		// Loop through the comments and add them to the individual post structure
 		for commentRows.Next() {
 			var com Comment
-			if err := commentRows.Scan(&com.AuthorUsername, &com.Content, &com.CreatedAt); err != nil {
+			if err := commentRows.Scan(&com.ID, &com.AuthorUsername, &com.Content, &com.CreatedAt, &com.LikeCount, &com.DislikeCount); err != nil {
 				commentRows.Close()
 				return nil, err
 			}
