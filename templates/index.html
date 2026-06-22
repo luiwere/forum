@@ -86,13 +86,12 @@
                 <input type="hidden" name="post_id"  value="{{ .ID }}" />
                 <input type="hidden" name="type"     value="like" />
                 <input type="hidden" name="redirect" value="/" />
-                <button class="vote-btn {{ if .UserLiked }}voted{{ end }}" type="submit" aria-label="upvote">▲</button>
+                <button class="vote-btn {{ if .UserLiked }}voted{{ end }}" type="submit" aria-label="upvote">♡</button>
               </form>
               {{ else }}
-              <a href="/login" class="vote-btn" aria-label="upvote">▲</a>
+              <a href="/login" class="vote-btn" aria-label="upvote">♡</a>
               {{ end }}
 
-              
 
               {{ if $.CurrentUser }}
               <form method="POST" action="/like">
@@ -144,10 +143,14 @@
                         <input type="hidden" name="comment_id" value="{{ .ID }}" />
                         <input type="hidden" name="type"        value="like" />
                         <input type="hidden" name="redirect"    value="/" />
-                        <button class="vote-btn {{ if .UserLiked }}voted{{ end }}" type="submit">▲</button>
+                        <button class="vote-btn {{ if .UserLiked }}voted{{ end }}" type="submit">♡</button>
                       </form>
                       {{ end }}
-                      <span style="font-size:11px; color:#888;">{{ .LikeCount }}</span>
+
+                      <span class="vote-score {{ if .UserLiked }}score-up{{ else if .UserDisliked }}score-down{{ end }}" style="font-size:11px;">
+                        {{ .Score }}
+                      </span>
+
                       {{ if $.CurrentUser }}
                       <form method="POST" action="/like-comment" style="display:inline">
                         <input type="hidden" name="comment_id" value="{{ .ID }}" />
@@ -156,7 +159,9 @@
                         <button class="vote-btn {{ if .UserDisliked }}voted{{ end }}" type="submit">▼</button>
                       </form>
                       {{ end }}
-                      <span style="color: #999; font-size: 11px;">{{ .CreatedAt }}</span>
+
+                      <span style="color:#999; font-size:11px;">{{ .CreatedAt }}</span>
+                    </div>
                     </div>
                   </div>
                 </div>
