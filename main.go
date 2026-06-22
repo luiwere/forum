@@ -99,5 +99,7 @@ func main() {
 
 	http.HandleFunc("/myposts", handlers.MyPostsHandler)
 
+	http.HandleFunc("/likedposts", handlers.LikedPostsHandler)
+
 	http.ListenAndServe(":8080", nil)
 }

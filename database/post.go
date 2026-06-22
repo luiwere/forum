@@ -262,3 +262,76 @@ func GetPostsByUser(userID int) ([]Post, error) {
 
 	return posts, nil
 }
+
+func GetLikedPostsByUser(userID int) ([]Post, error) {
+	rows, err := DB.Query(`
+		SELECT
+			p.id,
+			p.title,
+			p.body,
+			p.created_at,
+			u.user_name,
+			COUNT(DISTINCT c.id) AS comment_count,
+			TOTAL(
+				CASE
+					WHEN r2.reaction_type = 'like' THEN 1
+					WHEN r2.reaction_type = 'dislike' THEN -1
+					ELSE 0
+				END
+			) AS score,
+			COUNT(
+				DISTINCT CASE
+					WHEN r2.reaction_type = 'like' THEN r2.id
+				END
+			) AS like_count
+		FROM posts p
+
+		JOIN users u ON u.id = p.user_id
+
+		JOIN reactions lr
+			ON lr.target_id = p.id
+			AND lr.target_type = 'post'
+			AND lr.user_id = ?
+			AND lr.reaction_type = 'like'
+
+		LEFT JOIN comments c
+			ON c.post_id = p.id
+
+		LEFT JOIN reactions r2
+			ON r2.target_id = p.id
+			AND r2.target_type = 'post'
+
+		GROUP BY p.id
+		ORDER BY p.created_at DESC
+	`, userID)
+
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var posts []Post
+
+	for rows.Next() {
+		var p Post
+
+		err := rows.Scan(
+			&p.ID,
+			&p.Title,
+			&p.Content,
+			&p.CreatedAt,
+			&p.AuthorUsername,
+			&p.CommentCount,
+			&p.Score,
+			&p.LikeCount,
+		)
+
+		if err != nil {
+			return nil, err
+		}
+
+		posts = append(posts, p)
+	}
+
+	return posts, nil
+}
