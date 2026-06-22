@@ -26,10 +26,10 @@
     <a class="nav-link {{ if eq .ActiveTab "liked" }}active{{ end }}" href="/profile?tab=liked">
       <span class="nav-dot"></span> Liked posts
     </a>
-    {{ end }}
     <a class="nav-link {{ if eq .ActiveTab "categories" }}active{{ end }}" href="/categories">
       <span class="nav-dot"></span> Categories
     </a>
+    {{ end }}
 
     <div class="sidebar-footer">
       {{ if .CurrentUser }}
