@@ -58,20 +58,22 @@ func CreatePost(userID int, title, content string) (int64, error) {
 
 // Query that gives all the posts to the index.html
 // Select query
-func GetAllPosts() ([]Post, error) {
+func GetAllPosts(userID int) ([]Post, error) {
 	rows, err := DB.Query(`
-		SELECT 
-			p.id, p.title, p.body, p.created_at, u.user_name,
-			COUNT(DISTINCT c.id) AS comment_count,
-			TOTAL(CASE WHEN r.reaction_type = 'like' THEN 1 WHEN r.reaction_type = 'dislike' THEN -1 ELSE 0 END) AS score,
-			COUNT(DISTINCT CASE WHEN r.reaction_type = 'like' THEN r.id END) AS like_count
-		FROM posts p
-		JOIN users u ON u.id = p.user_id
-		LEFT JOIN comments c ON c.post_id = p.id
-		LEFT JOIN reactions r ON r.target_id = p.id AND r.target_type = 'post'
-		GROUP BY p.id
-		ORDER BY p.created_at DESC
-	`)
+        SELECT 
+            p.id, p.title, p.body, p.created_at, u.user_name,
+            COUNT(DISTINCT c.id) AS comment_count,
+            CAST(TOTAL(CASE WHEN r.reaction_type = 'like' THEN 1 WHEN r.reaction_type = 'dislike' THEN -1 ELSE 0 END) AS INTEGER) AS score,
+            COUNT(DISTINCT CASE WHEN r.reaction_type = 'like' THEN r.id END) AS like_count,
+            COALESCE(MAX(CASE WHEN r.user_id = ? AND r.reaction_type = 'like'    THEN 1 ELSE 0 END), 0) AS user_liked,
+            COALESCE(MAX(CASE WHEN r.user_id = ? AND r.reaction_type = 'dislike' THEN 1 ELSE 0 END), 0) AS user_disliked
+        FROM posts p
+        JOIN users u ON u.id = p.user_id
+        LEFT JOIN comments c ON c.post_id = p.id
+        LEFT JOIN reactions r ON r.target_id = p.id AND r.target_type = 'post'
+        GROUP BY p.id
+        ORDER BY p.created_at DESC
+    `, userID, userID)
 
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch posts: %w", err)
@@ -82,7 +84,7 @@ func GetAllPosts() ([]Post, error) {
 	for rows.Next() {
 		var p Post
 		//Comments and like counter included in implementiation
-		if err := rows.Scan(&p.ID, &p.Title, &p.Content, &p.CreatedAt, &p.AuthorUsername, &p.CommentCount, &p.Score, &p.LikeCount); err != nil {
+		if err := rows.Scan(&p.ID, &p.Title, &p.Content, &p.CreatedAt, &p.AuthorUsername, &p.CommentCount, &p.Score, &p.LikeCount, &p.UserLiked, &p.UserDisliked); err != nil {
 			return nil, err
 		}
 
@@ -108,16 +110,18 @@ func GetAllPosts() ([]Post, error) {
 			SELECT 
 				c.id, u.user_name, c.content, c.created_at,
 				COALESCE(SUM(CASE WHEN r.reaction_type = 'like'    THEN 1 ELSE 0 END), 0) AS like_count,
-				COALESCE(SUM(CASE WHEN r.reaction_type = 'dislike' THEN 1 ELSE 0 END), 0) AS dislike_count
+				COALESCE(SUM(CASE WHEN r.reaction_type = 'dislike' THEN 1 ELSE 0 END), 0) AS dislike_count,
+				COALESCE(MAX(CASE WHEN r.user_id = ? AND r.reaction_type = 'like'    THEN 1 ELSE 0 END), 0) AS user_liked,
+				COALESCE(MAX(CASE WHEN r.user_id = ? AND r.reaction_type = 'dislike' THEN 1 ELSE 0 END), 0) AS user_disliked
 			FROM comments c
 			JOIN users u ON c.user_id = u.id
 			LEFT JOIN reactions r ON r.target_id = c.id AND r.target_type = 'comment'
 			WHERE c.post_id = ?
 			GROUP BY c.id
 			ORDER BY c.created_at ASC`,
-			p.ID,
+			userID, userID, p.ID,
 		)
-		
+				
 		if err != nil {
 			return nil, fmt.Errorf("failed to fetch comments for post %d: %w", p.ID, err)
 		}
@@ -125,7 +129,7 @@ func GetAllPosts() ([]Post, error) {
 		// Loop through the comments and add them to the individual post structure
 		for commentRows.Next() {
 			var com Comment
-			if err := commentRows.Scan(&com.ID, &com.AuthorUsername, &com.Content, &com.CreatedAt, &com.LikeCount, &com.DislikeCount); err != nil {
+			if err := commentRows.Scan(&com.ID, &com.AuthorUsername, &com.Content, &com.CreatedAt, &com.LikeCount, &com.DislikeCount, &com.UserLiked, &com.UserDisliked); err != nil {
 				commentRows.Close()
 				return nil, err
 			}
