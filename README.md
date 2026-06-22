@@ -72,10 +72,13 @@ forum/
 │
 ├── templates/
 │   ├── index.html
-│   ├── regiter.html
+│   ├── register.html
 │   └── login.html
 │
 ├── forum.db
+├── Dockerfile
+├── docker-compose.yml
+├── Makefile
 ├── main.go
 ├── go.mod
 ├── go.sum
@@ -153,6 +156,8 @@ Associates posts with categories.
 
 ## Installation
 
+### Running Locally
+
 Clone the repository:
 
 ```bash
@@ -176,6 +181,93 @@ The server starts on:
 
 ```text
 http://localhost:8080
+```
+
+---
+
+### Running with Docker Compose (Recommended)
+
+#### Prerequisites
+
+* Docker installed and the daemon running
+* Optional: add your user to the `docker` group to run without `sudo`:
+
+```bash
+sudo usermod -aG docker $USER && newgrp docker
+```
+
+#### First-time setup
+
+Create the SQLite database file on the host (required once so Docker mounts it correctly as a file, not a directory):
+
+```bash
+touch database/forum.db
+```
+
+Then build and start the container:
+
+```bash
+docker compose up --build -d
+```
+
+#### Subsequent runs
+
+After the first setup, simply run:
+
+```bash
+docker compose up -d
+```
+
+The `forum.db` file persists on your host machine across restarts and rebuilds. It is only lost if you manually delete it.
+
+#### View logs
+
+```bash
+docker compose logs -f
+```
+
+#### Stop the container
+
+```bash
+docker compose down
+```
+
+> **Note:** Do not run `docker compose down -v` — this removes named volumes and may affect persistent data.
+
+---
+
+### Running with Docker directly
+
+Build the image:
+
+```bash
+docker build -t forum:latest .
+```
+
+Create the database file (first time only):
+
+```bash
+touch forum.db
+```
+
+Run the container:
+
+```bash
+docker run -d --name forum -p 8080:8080 \
+  -v "$(pwd)/forum.db:/app/forum.db" \
+  forum:latest
+```
+
+View logs:
+
+```bash
+docker logs -f forum
+```
+
+Stop the container:
+
+```bash
+docker stop forum
 ```
 
 ---
@@ -243,45 +335,9 @@ go get golang.org/x/crypto/bcrypt
 
 ---
 
-## Prerequisites
-- Docker installed and the daemon running
-- Optional: permission to run Docker without sudo (user in `docker` group) or use `sudo` prefix
-- (Optional) Podman for rootless containers
+## Authors
 
-## Build the Docker image
-Run from the project root (where the Dockerfile is)
-docker build -t forum:latest .
-
-## Run the container
-- docker run --rm -p 8080:8080 forum:latest
-
-## Run detached
-docker run -d --name forum -p 8080:8080 forum:latest
-# view logs:
-docker logs -f forum
-# stop:
-docker stop forum
-
-## Persist the SQLite database (recommended)
-# Mount host file (overwrites image DB)
-docker run -d --name forum -p 8080:8080 \
-  -v "$(pwd)/forum.db:/app/forum.db" \
-  forum:latest
-
-# Or mount database folder read-write
-docker run -d --name forum -p 8080:8080 \
-  -v "$(pwd)/database:/app/database" \
-  -v "$(pwd)/forum.db:/app/forum.db" \
-  forum:latest
-
-  ## Running without sudo
- - sudo usermod -aG docker $user && newgrp docker
-  
-## AuthorsG
-lwere
-rrouwelng
-rowairi
-dngisa
-
----
-
+* lwere
+* rrouwelng
+* rowairi
+* dngisa
