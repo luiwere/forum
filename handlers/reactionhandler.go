@@ -44,6 +44,6 @@ func LikeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 4. Redirect the user back to where they came from (the index feed page)
+	//Redirect the user back to where they came from (the index feed page)
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }

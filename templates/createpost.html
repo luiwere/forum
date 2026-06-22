@@ -8,11 +8,43 @@
 </head>
 <body>
 
-<form method="POST" action="/createpost">
+<div class="shell">
 
-  {{ if .Error }}
-  <div class="form-error-banner">{{ .Error }}</div>
-  {{ end }}
+  <aside class="sidebar">
+    <div class="logo"><span>//</span> forum</div>
+
+    <a class="nav-link" href="/">
+      <span class="nav-dot"></span> Home
+    </a>
+    <a class="nav-link" href="/myposts">
+      <span class="nav-dot"></span> My posts
+    </a>
+    <a class="nav-link" href="/likedposts">
+      <span class="nav-dot"></span> Liked posts
+    </a>
+    <a class="nav-link" href="/categories">
+      <span class="nav-dot"></span> Categories
+    </a>
+
+    <div class="sidebar-footer">
+      <a class="nav-link" href="/logout">
+        <span class="nav-dot"></span> Log out
+      </a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="topbar">
+      <h1 class="page-title">New post</h1>
+      <a href="/" class="btn-cancel">Cancel</a>
+    </div>
+
+    <form method="POST" action="/createpost" class="post-form">
+
+      {{ if .Error }}
+      <div class="form-error-banner">{{ .Error }}</div>
+      {{ end }}
 
       <div class="form-group">
         <label for="title">Title</label>
@@ -30,40 +62,19 @@
       </div>
 
       <div class="form-group">
-        <label for="category">Category</label>
-        <select
-          id="category"
-          name="category"
-          class="{{ if index .FieldErrors "category" }}input-error{{ end }}"
-          required
-        >
-          <option value="" disabled {{ if eq (index .FormValues "category") "" }}selected{{ end }}>
-            Pick a category
-          </option>
+        <label>Categories</label>
+        <div class="category-list">
           {{ range $id, $name := .Categories }}
-          <option value="{{ $id }}" {{ if eq (index $.FormValues "category") $id }}selected{{ end }}>
+          <label class="category-option">
+            <input type="checkbox" name="category_ids" value="{{ $id }}" />
             {{ $name }}
-          </option>
+          </label>
           {{ end }}
-        </select>
-        {{ if index .FieldErrors "category" }}
-        <span class="field-error">{{ index .FieldErrors "category" }}</span>
+        </div>
+        {{ if .FieldErrors.categories }}
+        <span class="field-error">{{ .FieldErrors.categories }}</span>
         {{ end }}
       </div>
- <div class="form-group">
-  <label>Categories</label>
-  <div class="category-list">
-    {{ range $id, $name := .Categories }}
-    <label class="category-option">
-      <input type="checkbox" name="category_ids" value="{{ $id }}" />
-      {{ $name }}
-    </label>
-    {{ end }}
-  </div>
-  {{ if .FieldErrors.categories }}
-  <span class="error">{{ .FieldErrors.categories }}</span>
-  {{ end }}
-</div>
 
       <div class="form-group">
         <label for="content">Content</label>
