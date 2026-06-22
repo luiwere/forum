@@ -37,7 +37,13 @@ func anyCategoryMatches(activeCategoryName string, postCategories []database.Cat
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
 	currentUser, _ := database.GetCurrentUser(r)
 
-	posts, err := database.GetAllPosts()
+	userID := 0
+	if currentUser != nil {
+		userID = currentUser.ID
+	}
+
+
+	posts, err := database.GetAllPosts(userID)
 	if err != nil {
 		fmt.Println("Error fetching posts:", err)
 	}
