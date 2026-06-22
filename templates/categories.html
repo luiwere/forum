@@ -4,39 +4,55 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Categories — Forum</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
 
-<div class="categories-shell">
+<div class="shell">
 
-  <h1 class="categories-title">Manage Categories</h1>
+  <aside class="sidebar">
+    <div class="logo"><span>//</span> forum</div>
 
-  <form method="POST" action="/categories" class="category-form">
-    <input
-      type="text"
-      name="name"
-      placeholder="New category"
-      required
-    />
-    <button type="submit">Add Category</button>
-  </form>
+    <a class="nav-link" href="/">
+      <span class="nav-dot"></span> Home
+    </a>
+    <a class="nav-link" href="/myposts">
+      <span class="nav-dot"></span> My posts
+    </a>
+    <a class="nav-link" href="/likedposts">
+      <span class="nav-dot"></span> Liked posts
+    </a>
+    <a class="nav-link active" href="/categories">
+      <span class="nav-dot"></span> Categories
+    </a>
 
-  <h2 class="categories-subtitle">Existing Categories</h2>
+    <div class="sidebar-footer">
+      <a class="nav-link" href="/logout">
+        <span class="nav-dot"></span> Log out
+      </a>
+    </div>
+  </aside>
 
-  <ul class="category-list">
-    {{ range $id, $name := .Categories }}
-    <li>{{ $name }}</li>
-    {{ end }}
-  </ul>
+  <main class="main">
 
-  <br>
+    <div class="topbar">
+      <h1 class="page-title">Manage Categories</h1>
+    </div>
 
-    <a href="/" class="home">Home</a>
+    <form method="POST" action="/categories" class="category-form">
+      <input type="text" name="name" placeholder="New category" required />
+      <button type="submit">Add Category</button>
+    </form>
 
+    <h2 class="categories-subtitle">Existing Categories</h2>
+
+    <ul class="category-list">
+      {{ range $id, $name := .Categories }}
+      <li>{{ $name }}</li>
+      {{ end }}
+    </ul>
+
+  </main>
 </div>
 
 </body>

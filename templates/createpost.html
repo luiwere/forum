@@ -3,175 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Create Post</title>
-  <style>
-    /* Base styles */
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #f9f9f9;
-      color: #333;
-      display: flex;
-      justify-content: center;
-      padding: 40px 20px;
-      margin: 0;
-    }
-
-    /* Form Container */
-
-    form {
-      background: #ffffff;
-      padding: 30px;
-      border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-      width: 100%;
-      max-width: 500px;
-    }
-
-    form > div {
-      margin-bottom: 20px;
-    }
-
-    label {
-      display: block;
-      font-weight: 500;
-      margin-bottom: 8px;
-      font-size: 14px;
-    }
-
-    input[type="text"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      font-size: 15px;
-      background-color: #fff;
-      box-sizing: border-box;
-      font-family: inherit;
-    }
-
-    input:focus,
-    select:focus,
-    textarea:focus {
-      outline: none;
-      border-color: #0066cc;
-      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 120px;
-    }
-
-    button[type="submit"] {
-      width: 100%;
-      background-color: #0066cc;
-      color: white;
-      border: none;
-      padding: 12px;
-      font-size: 16px;
-      font-weight: 600;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: background-color 0.2s ease;
-    }
-
-    button[type="submit"]:hover {
-      background-color: #0052a3;
-    }
-
-    .form-error-banner {
-      background-color: #fdecea;
-      border: 1px solid #f5c2c0;
-      color: #b32318;
-      padding: 12px 14px;
-      border-radius: 6px;
-      font-size: 14px;
-      margin-bottom: 20px;
-    }
-
-    .field-error-text {
-      display: block;
-      color: #c0392b;
-      font-size: 13px;
-      margin-top: 6px;
-    }
-
-    .input-error {
-      border-color: #e0857d !important;
-    }
-
-    .input-error:focus {
-      border-color: #c0392b !important;
-      box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.1) !important;
-    }
-  </style>
+  <title>Create Post — Forum</title>
+  <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 
-<form method="POST" action="/createpost">
+<div class="shell">
 
-  {{ if .Error }}
-  <div class="form-error-banner">{{ .Error }}</div>
-  {{ end }}
+  <aside class="sidebar">
+    <div class="logo"><span>//</span> forum</div>
 
-  <div>
-    <label for="title">Title</label>
-    <input
-      type="text"
-      id="title"
-      name="title"
-      value="{{ index .FormValues "title" }}"
-      class="{{ if index .FieldErrors "title" }}input-error{{ end }}"
-      required
-    />
-    {{ if index .FieldErrors "title" }}
-    <span class="field-error-text">{{ index .FieldErrors "title" }}</span>
-    {{ end }}
-  </div>
+    <a class="nav-link" href="/">
+      <span class="nav-dot"></span> Home
+    </a>
+    <a class="nav-link" href="/myposts">
+      <span class="nav-dot"></span> My posts
+    </a>
+    <a class="nav-link" href="/likedposts">
+      <span class="nav-dot"></span> Liked posts
+    </a>
+    <a class="nav-link" href="/categories">
+      <span class="nav-dot"></span> Categories
+    </a>
 
-  <div>
-    <label for="category">Category</label>
-    <select
-      id="category"
-      name="category"
-      class="{{ if index .FieldErrors "category" }}input-error{{ end }}"
-      required
-    >
-      <option value="" disabled {{ if eq (index .FormValues "category") "" }}selected{{ end }}>
-        Pick a category
-      </option>
-      {{ range $id, $name := .Categories }}
-      <option value="{{ $id }}" {{ if eq (index $.FormValues "category") $id }}selected{{ end }}>
-        {{ $name }}
-      </option>
+    <div class="sidebar-footer">
+      <a class="nav-link" href="/logout">
+        <span class="nav-dot"></span> Log out
+      </a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="topbar">
+      <h1 class="page-title">New post</h1>
+      <a href="/" class="btn-cancel">Cancel</a>
+    </div>
+
+    <form method="POST" action="/createpost" class="post-form">
+
+      {{ if .Error }}
+      <div class="form-error-banner">{{ .Error }}</div>
       {{ end }}
-    </select>
-    {{ if index .FieldErrors "category" }}
-    <span class="field-error-text">{{ index .FieldErrors "category" }}</span>
-    {{ end }}
-  </div>
 
-  <div>
-    <label for="content">Content</label>
-    <textarea
-      id="content"
-      name="content"
-      rows="10"
-      class="{{ if index .FieldErrors "content" }}input-error{{ end }}"
-      required
-    >{{ index .FormValues "content" }}</textarea>
-    {{ if index .FieldErrors "content" }}
-    <span class="field-error-text">{{ index .FieldErrors "content" }}</span>
-    {{ end }}
-  </div>
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          value="{{ index .FormValues "title" }}"
+          class="{{ if index .FieldErrors "title" }}input-error{{ end }}"
+          required
+        />
+        {{ if index .FieldErrors "title" }}
+        <span class="field-error">{{ index .FieldErrors "title" }}</span>
+        {{ end }}
+      </div>
 
-  <div>
-    <button type="submit">Post</button>
-  </div>
+      <div class="form-group">
+        <label for="category">Category</label>
+        <select
+          id="category"
+          name="category"
+          class="{{ if index .FieldErrors "category" }}input-error{{ end }}"
+          required
+        >
+          <option value="" disabled {{ if eq (index .FormValues "category") "" }}selected{{ end }}>
+            Pick a category
+          </option>
+          {{ range $id, $name := .Categories }}
+          <option value="{{ $id }}" {{ if eq (index $.FormValues "category") $id }}selected{{ end }}>
+            {{ $name }}
+          </option>
+          {{ end }}
+        </select>
+        {{ if index .FieldErrors "category" }}
+        <span class="field-error">{{ index .FieldErrors "category" }}</span>
+        {{ end }}
+      </div>
 
-</form>
+      <div class="form-group">
+        <label for="content">Content</label>
+        <textarea
+          id="content"
+          name="content"
+          rows="10"
+          class="{{ if index .FieldErrors "content" }}input-error{{ end }}"
+          required
+        >{{ index .FormValues "content" }}</textarea>
+        {{ if index .FieldErrors "content" }}
+        <span class="field-error">{{ index .FieldErrors "content" }}</span>
+        {{ end }}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-submit">Post</button>
+      </div>
+
+    </form>
+
+  </main>
+</div>
 
 </body>
 </html>
