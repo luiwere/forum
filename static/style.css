@@ -608,3 +608,13 @@ button { font-family: var(--font-body); cursor: pointer; }
 .category-list li:hover::after {
     transform: scaleX(1);
 }
+
+.vote-score {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  min-width: 20px;
+  color: #555;
+}
+.score-up   { color: #ff4500; }
+.score-down { color: #7193ff; }
