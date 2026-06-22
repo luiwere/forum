@@ -1,36 +1,43 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Categories</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Categories — Forum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
 
-<h1>Manage Categories</h1>
+<div class="categories-shell">
 
-<form method="POST" action="/categories">
+  <h1 class="categories-title">Manage Categories</h1>
 
+  <form method="POST" action="/categories" class="category-form">
     <input
-        type="text"
-        name="name"
-        placeholder="New category"
-        required
-    >
+      type="text"
+      name="name"
+      placeholder="New category"
+      required
+    />
+    <button type="submit">Add Category</button>
+  </form>
 
-    <button type="submit">
-        Add Category
-    </button>
+  <h2 class="categories-subtitle">Existing Categories</h2>
 
-</form>
-
-<hr>
-
-<h2>Existing Categories</h2>
-
-<ul>
-{{ range $id, $name := .Categories }}
+  <ul class="category-list">
+    {{ range $id, $name := .Categories }}
     <li>{{ $name }}</li>
-{{ end }}
-</ul>
+    {{ end }}
+  </ul>
+
+  <br>
+
+    <a href="/" class="home">Home</a>
+
+</div>
 
 </body>
 </html>
