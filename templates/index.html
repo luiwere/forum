@@ -133,9 +133,32 @@
               <div class="comments-display-list" style="margin-top: 15px; padding-top: 10px; border-top: 1px dashed #ddd;">
                 {{ range .Comments }}
                 <div class="comment-item" style="font-size: 13px; margin-bottom: 8px; background: #f9f9f9; padding: 6px 10px; border-radius: 4px;">
-                  <strong style="color: #333;">{{ .AuthorUsername }}:</strong> 
-                  <span style="color: #555;">{{ .Content }}</span>
-                  <span style="color: #999; font-size: 11px; float: right;">{{ .CreatedAt }}</span>
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                      <strong style="color: #333;">{{ .AuthorUsername }}:</strong>
+                      <span style="color: #555;">{{ .Content }}</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:4px; flex-shrink:0; margin-left:10px;">
+                      {{ if $.CurrentUser }}
+                      <form method="POST" action="/like-comment" style="display:inline">
+                        <input type="hidden" name="comment_id" value="{{ .ID }}" />
+                        <input type="hidden" name="type"        value="like" />
+                        <input type="hidden" name="redirect"    value="/" />
+                        <button class="vote-btn {{ if .UserLiked }}voted{{ end }}" type="submit">▲</button>
+                      </form>
+                      {{ end }}
+                      <span style="font-size:11px; color:#888;">{{ .LikeCount }}</span>
+                      {{ if $.CurrentUser }}
+                      <form method="POST" action="/like-comment" style="display:inline">
+                        <input type="hidden" name="comment_id" value="{{ .ID }}" />
+                        <input type="hidden" name="type"        value="dislike" />
+                        <input type="hidden" name="redirect"    value="/" />
+                        <button class="vote-btn {{ if .UserDisliked }}voted{{ end }}" type="submit">▼</button>
+                      </form>
+                      {{ end }}
+                      <span style="color: #999; font-size: 11px;">{{ .CreatedAt }}</span>
+                    </div>
+                  </div>
                 </div>
                 {{ else }}
                 <p style="font-size: 12px; color: #aaa; margin: 5px 0;">No comments on this post yet.</p>
