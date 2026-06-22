@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Posts</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h1>My Posts</h1>
+
+{{ if .Posts }}
+
+    {{ range .Posts }}
+
+        <div class="post-card">
+            <h2>{{ .Title }}</h2>
+
+            <p>{{ .Content }}</p>
+
+            <div>
+                <small>Created: {{ .CreatedAt }}</small>
+            </div>
+
+            <div>
+                <small>Comments: {{ .CommentCount }}</small>
+            </div>
+
+            <div>
+                <small>Likes: {{ .LikeCount }}</small>
+            </div>
+
+            <div>
+                <small>Score: {{ .Score }}</small>
+            </div>
+
+            <a href="/post/{{ .ID }}">
+                View Post
+            </a>
+        </div>
+
+        <hr>
+
+    {{ end }}
+
+{{ else }}
+
+    <p>You haven't created any posts yet.</p>
+
+{{ end }}
+
+</body>
+</html>

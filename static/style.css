@@ -476,4 +476,3 @@ button { font-family: var(--font-body); cursor: pointer; }
 }
  
 .comment-actions { display: flex; align-items: center; gap: 6px; }
-

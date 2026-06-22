@@ -97,5 +97,7 @@ func main() {
 
 	http.HandleFunc("/categories", handlers.CategoriesHandler)
 
+	http.HandleFunc("/myposts", handlers.MyPostsHandler)
+
 	http.ListenAndServe(":8080", nil)
 }

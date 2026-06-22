@@ -201,3 +201,64 @@ func CreateCategory(name string) error {
 
 	return err
 }
+
+func GetPostsByUser(userID int) ([]Post, error) {
+	rows, err := DB.Query(`
+		SELECT
+			p.id,
+			p.title,
+			p.body,
+			p.created_at,
+			u.user_name,
+			COUNT(DISTINCT c.id) AS comment_count,
+			TOTAL(
+				CASE
+					WHEN r.reaction_type = 'like' THEN 1
+					WHEN r.reaction_type = 'dislike' THEN -1
+					ELSE 0
+				END
+			) AS score,
+			COUNT(
+				DISTINCT CASE
+					WHEN r.reaction_type = 'like' THEN r.id
+				END
+			) AS like_count
+		FROM posts p
+		JOIN users u ON u.id = p.user_id
+		LEFT JOIN comments c ON c.post_id = p.id
+		LEFT JOIN reactions r ON r.target_id = p.id AND r.target_type = 'post'
+		WHERE p.user_id = ?
+		GROUP BY p.id
+		ORDER BY p.created_at DESC
+	`, userID)
+
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var posts []Post
+
+	for rows.Next() {
+		var p Post
+
+		err := rows.Scan(
+			&p.ID,
+			&p.Title,
+			&p.Content,
+			&p.CreatedAt,
+			&p.AuthorUsername,
+			&p.CommentCount,
+			&p.Score,
+			&p.LikeCount,
+		)
+
+		if err != nil {
+			return nil, err
+		}
+
+		posts = append(posts, p)
+	}
+
+	return posts, nil
+}
