@@ -129,58 +129,51 @@
                 </span>
               </div>
               
-              <div class="comments-display-list" style="margin-top: 15px; padding-top: 10px; border-top: 1px dashed #ddd;">
+              <div class="comments-display-list">
                 {{ range .Comments }}
-                <div class="comment-item" style="font-size: 13px; margin-bottom: 8px; background: #f9f9f9; padding: 6px 10px; border-radius: 4px;">
-                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="comment-item">
+                  <div class="comment-item-body">
                     <div>
-                      <strong style="color: #333;">{{ .AuthorUsername }}:</strong>
-                      <span style="color: #555;">{{ .Content }}</span>
+                      <strong class="comment-item-author">{{ .AuthorUsername }}:</strong>
+                      <span class="comment-item-text">{{ .Content }}</span>
                     </div>
-                    <div style="display:flex; align-items:center; gap:4px; flex-shrink:0; margin-left:10px;">
+                    <div class="comment-item-actions">
                       {{ if $.CurrentUser }}
                       <form method="POST" action="/like-comment" style="display:inline">
                         <input type="hidden" name="comment_id" value="{{ .ID }}" />
-                        <input type="hidden" name="type"        value="like" />
-                        <input type="hidden" name="redirect"    value="/" />
+                        <input type="hidden" name="type" value="like" />
+                        <input type="hidden" name="redirect" value="/" />
                         <button class="vote-btn {{ if .UserLiked }}voted{{ end }}" type="submit">♡</button>
                       </form>
                       {{ end }}
-
-                      <span class="vote-score {{ if .UserLiked }}score-up{{ else if .UserDisliked }}score-down{{ end }}" style="font-size:11px;">
-                        {{ .Score }}
-                      </span>
-
+                      <span class="vote-score {{ if .UserLiked }}score-up{{ else if .UserDisliked }}score-down{{ end }}">{{ .Score }}</span>
                       {{ if $.CurrentUser }}
                       <form method="POST" action="/like-comment" style="display:inline">
                         <input type="hidden" name="comment_id" value="{{ .ID }}" />
-                        <input type="hidden" name="type"        value="dislike" />
-                        <input type="hidden" name="redirect"    value="/" />
+                        <input type="hidden" name="type" value="dislike" />
+                        <input type="hidden" name="redirect" value="/" />
                         <button class="vote-btn {{ if .UserDisliked }}voted{{ end }}" type="submit">▼</button>
                       </form>
                       {{ end }}
-
-                      <span style="color:#999; font-size:11px;">{{ .CreatedAt }}</span>
-                    </div>
+                      <span class="comment-item-time">{{ .CreatedAt }}</span>
                     </div>
                   </div>
                 </div>
                 {{ else }}
-                <p style="font-size: 12px; color: #aaa; margin: 5px 0;">No comments on this post yet.</p>
+                <p class="comment-item-empty">No comments yet.</p>
                 {{ end }}
               </div>
 
-              <!-- Comment Input Box Area -->
-              <div class="quick-comment-box" style="margin-top: 10px; border-top: 1px solid #eee; padding-top: 12px;">
+              <div class="quick-comment-box">
                 {{ if $.CurrentUser }}
-                  <form action="/create-comment" method="POST" style="display: flex; gap: 8px;">
+                  <form action="/create-comment" method="POST" class="quick-comment-form">
                     <input type="hidden" name="post_id" value="{{ .ID }}" />
-                    <textarea name="content" placeholder="Write a quick comment..." required style="flex-grow: 1; resize: none; padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; height: 32px;"></textarea>
-                    <button type="submit" style="padding: 0 12px; background: #000; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 13px;">Reply</button>
+                    <textarea name="content" placeholder="Write a quick comment..." required class="quick-comment-input"></textarea>
+                    <button type="submit" class="quick-comment-btn">Reply</button>
                   </form>
                 {{ else }}
-                  <p style="font-size: 12px; color: #777; margin: 0;">
-                    Want to leave a reply? <a href="/login" style="color: #000; font-weight: 500; text-decoration: underline;">Log in to your account</a>.
+                  <p class="quick-comment-login">
+                    Want to leave a reply? <a href="/login" >Log in to your account</a>.
                   </p>
                 {{ end }}
               </div>
