@@ -86,7 +86,7 @@
                 <input type="hidden" name="post_id"  value="{{ .ID }}" />
                 <input type="hidden" name="type"     value="like" />
                 <input type="hidden" name="redirect" value="/" />
-                <button class="vote-btn {{ if .UserLiked }}voted{{ end }}" type="submit" aria-label="upvote">♡</button>
+                <button class="vote-btn {{ if .UserLiked }}voted{{ end }}" type="submit" aria-label="upvote">👍</button>
               </form>
               {{ else }}
               <a href="/login" class="vote-btn" aria-label="upvote">♡</a>
@@ -98,10 +98,10 @@
                 <input type="hidden" name="post_id"  value="{{ .ID }}" />
                 <input type="hidden" name="type"     value="dislike" />
                 <input type="hidden" name="redirect" value="/" />
-                <button class="vote-btn {{ if .UserDisliked }}voted{{ end }}" type="submit" aria-label="downvote">▼</button>
+                <button class="vote-btn {{ if .UserDisliked }}voted{{ end }}" type="submit" aria-label="downvote">👎</button>
               </form>
               {{ else }}
-              <a href="/login" class="vote-btn" aria-label="downvote">▼</a>
+              <a href="/login" class="vote-btn" aria-label="downvote">👎</a>
               {{ end }}
             </div>
 
@@ -125,7 +125,7 @@
                   ▽ {{ .CommentCount }} comments
                 </a>
                 <span class="post-stat">
-                  ♡ {{ .LikeCount }} likes
+                  👍 {{ .LikeCount }} likes
                 </span>
               </div>
               
@@ -143,7 +143,7 @@
                         <input type="hidden" name="comment_id" value="{{ .ID }}" />
                         <input type="hidden" name="type" value="like" />
                         <input type="hidden" name="redirect" value="/" />
-                        <button class="vote-btn {{ if .UserLiked }}voted{{ end }}" type="submit">♡</button>
+                        <button class="vote-btn {{ if .UserLiked }}voted{{ end }}" type="submit">👍</button>
                       </form>
                       {{ end }}
                       <span class="vote-score {{ if .UserLiked }}score-up{{ else if .UserDisliked }}score-down{{ end }}">{{ .Score }}</span>
@@ -152,7 +152,7 @@
                         <input type="hidden" name="comment_id" value="{{ .ID }}" />
                         <input type="hidden" name="type" value="dislike" />
                         <input type="hidden" name="redirect" value="/" />
-                        <button class="vote-btn {{ if .UserDisliked }}voted{{ end }}" type="submit">▼</button>
+                        <button class="vote-btn {{ if .UserDisliked }}voted{{ end }}" type="submit">👎</button>
                       </form>
                       {{ end }}
                       <span class="comment-item-time">{{ .CreatedAt }}</span>
