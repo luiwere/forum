@@ -63,7 +63,7 @@
 
       <div class="form-group">
         <label>Categories</label>
-        <div class="category-list">
+        <div class="category-checkboxes">
           {{ range $id, $name := .Categories }}
           <label class="category-option">
             <input type="checkbox" name="category_ids" value="{{ $id }}" />
