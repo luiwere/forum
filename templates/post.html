@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ .Post.Title }} — Forum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+ 
+<div class="shell">
+ 
+  <aside class="sidebar">
+    <a href="/" class="logo"><span>//</span> forum</a>
+ 
+    <a class="nav-link" href="/">
+      <span class="nav-dot"></span> Home
+    </a>
+    {{ if .CurrentUser }}
+    <a class="nav-link" href="/profile?tab=posts">
+      <span class="nav-dot"></span> My posts
+    </a>
+    <a class="nav-link" href="/profile?tab=liked">
+      <span class="nav-dot"></span> Liked posts
+    </a>
+    {{ end }}
+    <a class="nav-link" href="/categories">
+      <span class="nav-dot"></span> Categories
+    </a>
+ 
+    <div class="sidebar-footer">
+      {{ if .CurrentUser }}
+      <div class="user-row">
+        <div class="avatar">{{ slice .CurrentUser.Username 0 2 | upper }}</div>
+        <div>
+          <div class="user-name">{{ .CurrentUser.Username }}</div>
+          <div class="user-role">member</div>
+        </div>
+      </div>
+      <a class="nav-link" href="/logout" style="margin-top:4px">
+        <span class="nav-dot"></span> Log out
+      </a>
+      {{ else }}
+      <a class="nav-link" href="/login"><span class="nav-dot"></span> Log in</a>
+      <a class="nav-link" href="/register"><span class="nav-dot"></span> Register</a>
+      {{ end }}
+    </div>
+  </aside>
+ 
+  <main class="main">
+ 
+    <a href="/" class="back-link">&#8592; Back to posts</a>
+ 
+    <div class="post-full">
+ 
+      <div class="post-full-meta">
+        <span class="post-cat-tag">{{ .Post.CategoryName }}</span>
+        <span class="post-author">by {{ .Post.AuthorUsername }}</span>
+        <span class="post-time">· {{ .Post.CreatedAt | formatTime }}</span>
+      </div>
+ 
+      <h1 class="post-full-title">{{ .Post.Title }}</h1>
+      <div class="post-full-content">{{ .Post.Content }}</div>
+
+       <h1 class="post-full-title">{{ .Post.Title }}</h1>
+      <div class="post-full-content">{{ .Post.Content }}</div>
+ 
+      <!-- Post like/dislike -->
+      <div class="post-full-actions">
+        {{ if .CurrentUser }}
+        <form method="POST" action="/like">
+          <input type="hidden" name="post_id"  value="{{ .Post.ID }}" />
+          <input type="hidden" name="type"     value="like" />
+          <input type="hidden" name="redirect" value="/post/{{ .Post.ID }}" />
+          <button class="action-btn {{ if .Post.UserLiked }}active{{ end }}" type="submit">
+            &#9650; {{ .Post.LikeCount }}
+          </button>
+        </form>
+        <form method="POST" action="/like">
+          <input type="hidden" name="post_id"  value="{{ .Post.ID }}" />
+          <input type="hidden" name="type"     value="dislike" />
+          <input type="hidden" name="redirect" value="/post/{{ .Post.ID }}" />
+          <button class="action-btn {{ if .Post.UserDisliked }}active{{ end }}" type="submit">
+            &#9660; {{ .Post.DislikeCount }}
+          </button>
+        </form>
+        {{ else }}
+        <a href="/login" class="action-btn">&#9650; {{ .Post.LikeCount }}</a>
+        <a href="/login" class="action-btn">&#9660; {{ .Post.DislikeCount }}</a>
+        {{ end }}
+      </div>
+ 
+    </div>
+ 
+    <div class="comments-section" id="comments">
+ 
+      <h2 class="comments-title">{{ .Post.CommentCount }} comments</h2>
+ 
+      {{ if .CurrentUser }}
+      <form method="POST" action="/comment" class="comment-form">
+        <input type="hidden" name="post_id" value="{{ .Post.ID }}" />
+        {{ if .CommentError }}
+        <div class="form-error-banner">{{ .CommentError }}</div>
+        {{ end }}
+        <div class="form-group">
+          <textarea
+            name="content"
+            placeholder="Add a comment..."
+            rows="3"
+            required
+          ></textarea>
+        </div>
+        <button type="submit" class="btn-submit comment-submit">Comment</button>
+      </form>
+      {{ else }}
+      <p class="login-prompt"><a href="/login">Log in</a> to leave a comment.</p>
+      {{ end }}
+ 
+      <div class="comment-list">
+        {{ if .Comments }}
+          {{ range .Comments }}
+          <div class="comment-card">
+            <div class="comment-meta">
+              <div class="avatar avatar-sm">{{ slice .AuthorUsername 0 2 | upper }}</div>
+              <span class="comment-author">{{ .AuthorUsername }}</span>
+              <span class="post-time">· {{ .CreatedAt | formatTime }}</span>
+            </div>
+            <div class="comment-content">{{ .Content }}</div>
+            <div class="comment-actions">
+              {{ if $.CurrentUser }}
+              <form method="POST" action="/like">
+                <input type="hidden" name="comment_id" value="{{ .ID }}" />
+                <input type="hidden" name="type"       value="like" />
+                <input type="hidden" name="redirect"   value="/post/{{ $.Post.ID }}#comments" />
+                <button class="action-btn sm {{ if .UserLiked }}active{{ end }}" type="submit">
+                  &#9650; {{ .LikeCount }}
+                </button>
+              </form>
+              <form method="POST" action="/like">
+                <input type="hidden" name="comment_id" value="{{ .ID }}" />
+                <input type="hidden" name="type"       value="dislike" />
+                <input type="hidden" name="redirect"   value="/post/{{ $.Post.ID }}#comments" />
+                <button class="action-btn sm {{ if .UserDisliked }}active{{ end }}" type="submit">
+                  &#9660; {{ .DislikeCount }}
+                </button>
+              </form>
+              {{ else }}
+              <a href="/login" class="action-btn sm">&#9650; {{ .LikeCount }}</a>
+              <a href="/login" class="action-btn sm">&#9660; {{ .DislikeCount }}</a>
+              {{ end }}
+            </div>
+          </div>
+          {{ end }}
+        {{ else }}
+        <p class="empty" style="padding:32px 0">No comments yet. Start the conversation.</p>
+        {{ end }}
+      </div>
+ 
+    </div>
+ 
+  </main>
+</div>
+ 
+</body>
+</html>

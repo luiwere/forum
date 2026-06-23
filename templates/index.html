@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forum</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="logo"><span>//</span> forum</div>
+
+    <a class="nav-link {{ if eq .ActiveTab "home" }}active{{ end }}" href="/">
+      <span class="nav-dot"></span> Home
+    </a>
+    {{ if .CurrentUser }}
+    <a class="nav-link {{ if eq .ActiveTab "my-posts" }}active{{ end }}" href="/myposts">
+      <span class="nav-dot"></span> My posts
+    </a>
+    <a class="nav-link {{ if eq .ActiveTab "liked" }}active{{ end }}" href="/likedposts">
+      <span class="nav-dot"></span> Liked posts
+    </a>
+    <a class="nav-link {{ if eq .ActiveTab "categories" }}active{{ end }}" href="/categories">
+      <span class="nav-dot"></span> Categories
+    </a>
+    {{ end }}
+
+    <div class="sidebar-footer">
+      {{ if .CurrentUser }}
+      <div class="user-row">
+        <div class="avatar">{{ slice .CurrentUser.Username 0 2 }}</div>
+        <div>
+          <div class="user-name">{{ .CurrentUser.Username }}</div>
+          <div class="user-role">member</div>
+        </div>
+      </div>
+      <a class="nav-link" href="/logout" style="margin-top:4px">
+        <span class="nav-dot"></span> Log out
+      </a>
+      {{ else }}
+      <a class="nav-link" href="/login">
+        <span class="nav-dot"></span> Log in
+      </a>
+      <a class="nav-link" href="/register">
+        <span class="nav-dot"></span> Register
+      </a>
+      {{ end }}
+    </div>
+  </aside>
+
+    <main class="main">
+
+    <div class="topbar">
+      <h1 class="page-title">All posts</h1>
+      {{ if .CurrentUser }}
+      <a href="/createpost" class="btn-new">+ New post</a>
+      {{ end }}
+    </div>
+
+    <div class="cats">
+      <a href="/" class="cat {{ if eq .ActiveCategory "" }}active{{ end }}">All</a>
+      {{ range .Categories }}
+      <a href="/?category={{ . }}" class="cat {{ if eq $.ActiveCategory . }}active{{ end }}">
+        {{ . }}
+      </a>
+      {{ end }}
+    </div>
+
+    <div class="feed">
+      {{ if .Posts }}
+        {{ range .Posts }}
+        
+          {{ if or (eq $.ActiveCategory "") (anyCategoryMatches $.ActiveCategory .Categories) }}
+          
+          <div class="post-card">
+
+            <div class="vote-col">
+              {{ if $.CurrentUser }}
+              <form method="POST" action="/like">
+                <input type="hidden" name="post_id"  value="{{ .ID }}" />
+                <input type="hidden" name="type"     value="like" />
+                <input type="hidden" name="redirect" value="/" />
+                <button class="vote-btn {{ if .UserLiked }}voted{{ end }}" type="submit" aria-label="upvote">♡</button>
+              </form>
+              {{ else }}
+              <a href="/login" class="vote-btn" aria-label="upvote">♡</a>
+              {{ end }}
+
+
+              {{ if $.CurrentUser }}
+              <form method="POST" action="/like">
+                <input type="hidden" name="post_id"  value="{{ .ID }}" />
+                <input type="hidden" name="type"     value="dislike" />
+                <input type="hidden" name="redirect" value="/" />
+                <button class="vote-btn {{ if .UserDisliked }}voted{{ end }}" type="submit" aria-label="downvote">▼</button>
+              </form>
+              {{ else }}
+              <a href="/login" class="vote-btn" aria-label="downvote">▼</a>
+              {{ end }}
+            </div>
+
+            <div class="post-body">
+              <div class="post-meta">
+                {{ range .Categories }}
+                <span class="post-cat-tag">{{ .Name }}</span>
+                {{ end }}
+                <span class="post-author">by {{ .AuthorUsername }}</span>
+                <span class="post-time">· {{ .CreatedAt }}</span>
+              </div>
+
+              <a href="/post/{{ .ID }}">
+                <div class="post-title">{{ .Title }}</div>
+              </a>
+
+              <div class="post-excerpt">{{ .Content }}</div>
+
+              <div class="post-footer">
+                <a class="post-stat" href="/post/{{ .ID }}#comments">
+                  ▽ {{ .CommentCount }} comments
+                </a>
+                <span class="post-stat">
+                  ♡ {{ .LikeCount }} likes
+                </span>
+              </div>
+              
+              <div class="comments-display-list" style="margin-top: 15px; padding-top: 10px; border-top: 1px dashed #ddd;">
+                {{ range .Comments }}
+                <div class="comment-item" style="font-size: 13px; margin-bottom: 8px; background: #f9f9f9; padding: 6px 10px; border-radius: 4px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                      <strong style="color: #333;">{{ .AuthorUsername }}:</strong>
+                      <span style="color: #555;">{{ .Content }}</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:4px; flex-shrink:0; margin-left:10px;">
+                      {{ if $.CurrentUser }}
+                      <form method="POST" action="/like-comment" style="display:inline">
+                        <input type="hidden" name="comment_id" value="{{ .ID }}" />
+                        <input type="hidden" name="type"        value="like" />
+                        <input type="hidden" name="redirect"    value="/" />
+                        <button class="vote-btn {{ if .UserLiked }}voted{{ end }}" type="submit">♡</button>
+                      </form>
+                      {{ end }}
+
+                      <span class="vote-score {{ if .UserLiked }}score-up{{ else if .UserDisliked }}score-down{{ end }}" style="font-size:11px;">
+                        {{ .Score }}
+                      </span>
+
+                      {{ if $.CurrentUser }}
+                      <form method="POST" action="/like-comment" style="display:inline">
+                        <input type="hidden" name="comment_id" value="{{ .ID }}" />
+                        <input type="hidden" name="type"        value="dislike" />
+                        <input type="hidden" name="redirect"    value="/" />
+                        <button class="vote-btn {{ if .UserDisliked }}voted{{ end }}" type="submit">▼</button>
+                      </form>
+                      {{ end }}
+
+                      <span style="color:#999; font-size:11px;">{{ .CreatedAt }}</span>
+                    </div>
+                    </div>
+                  </div>
+                </div>
+                {{ else }}
+                <p style="font-size: 12px; color: #aaa; margin: 5px 0;">No comments on this post yet.</p>
+                {{ end }}
+              </div>
+
+              <!-- Comment Input Box Area -->
+              <div class="quick-comment-box" style="margin-top: 10px; border-top: 1px solid #eee; padding-top: 12px;">
+                {{ if $.CurrentUser }}
+                  <form action="/create-comment" method="POST" style="display: flex; gap: 8px;">
+                    <input type="hidden" name="post_id" value="{{ .ID }}" />
+                    <textarea name="content" placeholder="Write a quick comment..." required style="flex-grow: 1; resize: none; padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; height: 32px;"></textarea>
+                    <button type="submit" style="padding: 0 12px; background: #000; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 13px;">Reply</button>
+                  </form>
+                {{ else }}
+                  <p style="font-size: 12px; color: #777; margin: 0;">
+                    Want to leave a reply? <a href="/login" style="color: #000; font-weight: 500; text-decoration: underline;">Log in to your account</a>.
+                  </p>
+                {{ end }}
+              </div>
+
+            </div>
+
+          </div>
+          
+          {{ end }}
+          
+        {{ end }}
+      {{ else }}
+      <div class="empty">
+        <div class="empty-icon">▤</div>
+        <p>No posts yet.</p>
+      </div>
+      {{ end }}
+    </div>
+
+  </main>
+</div>
+
+</body>
+</html>

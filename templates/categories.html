@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Categories — Forum</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="logo"><span>//</span> forum</div>
+
+    <a class="nav-link" href="/">
+      <span class="nav-dot"></span> Home
+    </a>
+    <a class="nav-link" href="/myposts">
+      <span class="nav-dot"></span> My posts
+    </a>
+    <a class="nav-link" href="/likedposts">
+      <span class="nav-dot"></span> Liked posts
+    </a>
+    <a class="nav-link active" href="/categories">
+      <span class="nav-dot"></span> Categories
+    </a>
+
+    <div class="sidebar-footer">
+      <a class="nav-link" href="/logout">
+        <span class="nav-dot"></span> Log out
+      </a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="topbar">
+      <h1 class="page-title">Manage Categories</h1>
+    </div>
+
+    <form method="POST" action="/categories" class="category-form">
+      <input type="text" name="name" placeholder="New category" required />
+      <button type="submit">Add Category</button>
+    </form>
+
+    <h2 class="categories-subtitle">Existing Categories</h2>
+
+    <ul class="category-list">
+      {{ range $id, $name := .Categories }}
+      <li>{{ $name }}</li>
+      {{ end }}
+    </ul>
+
+  </main>
+</div>
+
+</body>
+</html>
