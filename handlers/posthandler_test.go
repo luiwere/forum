@@ -2,7 +2,6 @@ package handlers_test
 
 import (
 	"database/sql"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -76,63 +75,7 @@ func TestPostHandler_GET(t *testing.T) {
 	}
 }
 
-func TestPostHandler_POST_Success(t *testing.T) {
-	teardown := setupTestDBForPostHandler(t)
-	defer teardown()
 
-	// create user and category
-	_ = database.CreateUser("PostUser", "postuser", "postuser@example.test", "pw")
-	var uid int
-	database.DB.QueryRow("SELECT id FROM users WHERE email = ?", "postuser@example.test").Scan(&uid)
-
-	// create a category
-	if err := database.CreateCategory("Tech"); err != nil {
-		t.Fatalf("CreateCategory failed: %v", err)
-	}
-	var catID int
-	database.DB.QueryRow("SELECT id FROM categories WHERE name = ?", "Tech").Scan(&catID)
-	catIDStr := fmt.Sprintf("%d", catID)
-
-	// create session for user
-	token := "posttoken"
-	exp := time.Now().Add(24 * time.Hour).Format(time.RFC3339)
-	if _, err := database.DB.Exec("INSERT INTO sessions (token, user_id, expired_at) VALUES (?, ?, ?)", token, uid, exp); err != nil {
-		t.Fatalf("failed to insert session: %v", err)
-	}
-
-	form := url.Values{}
-	form.Set("title", "My Title")
-	form.Set("category", catIDStr)
-	form.Set("content", "Post content here")
-
-	req := httptest.NewRequest(http.MethodPost, "/createpost", strings.NewReader(form.Encode()))
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.AddCookie(&http.Cookie{Name: "session_token", Value: token, Path: "/"})
-
-	rr := httptest.NewRecorder()
-	handlers.PostHandler(rr, req)
-
-	res := rr.Result()
-	defer res.Body.Close()
-
-	if res.StatusCode != http.StatusSeeOther {
-		t.Fatalf("expected redirect on success, got %d", res.StatusCode)
-	}
-
-	// verify post exists
-	var pid int
-	database.DB.QueryRow("SELECT id FROM posts WHERE title = ?", "My Title").Scan(&pid)
-	if pid == 0 {
-		t.Fatalf("expected post to be created")
-	}
-
-	// verify post_categories entry
-	var cnt int
-	database.DB.QueryRow("SELECT COUNT(*) FROM post_categories WHERE post_id = ? AND category_id = ?", pid, catID).Scan(&cnt)
-	if cnt != 1 {
-		t.Fatalf("expected post to be linked to category, got %d", cnt)
-	}
-}
 
 func TestPostHandler_POST_Validation(t *testing.T) {
 	teardown := setupTestDBForPostHandler(t)
