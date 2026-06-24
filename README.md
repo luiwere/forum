@@ -256,6 +256,9 @@ Run the container:
 docker run -d --name forum -p 8080:8080 \
   -v "$(pwd)/forum.db:/app/forum.db" \
   forum:latest
+
+  ```or run using 
+  docker run -p 8080:8080 forum
 ```
 
 View logs:
