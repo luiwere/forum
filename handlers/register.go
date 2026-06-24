@@ -17,7 +17,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 
 	case http.MethodGet:
-		tmpl, err := template.ParseFiles("templates/regiter.html")
+		tmpl, err := template.ParseFiles("templates/register.html")
 		if err != nil {
 			http.Error(w, "Unable to load register page", http.StatusInternalServerError)
 			return
