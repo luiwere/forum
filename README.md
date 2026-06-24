@@ -337,7 +337,7 @@ go get golang.org/x/crypto/bcrypt
 
 ## Authors
 
-* lwere
+* luiwere
 * rrouwelng
 * rowairi
 * dngisa
