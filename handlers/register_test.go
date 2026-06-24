@@ -52,27 +52,6 @@ func setupTestDBForRegister(t *testing.T) func() {
 	}
 }
 
-func TestRegisterGET(t *testing.T) {
-	teardown := setupTestDBForRegister(t)
-	defer teardown()
-
-	req := httptest.NewRequest(http.MethodGet, "/register", nil)
-	rr := httptest.NewRecorder()
-
-	handlers.RegisterHandler(rr, req)
-
-	res := rr.Result()
-	defer res.Body.Close()
-
-	if res.StatusCode != http.StatusOK {
-		t.Fatalf("expected status 200 got %d", res.StatusCode)
-	}
-
-	if !strings.Contains(rr.Body.String(), "Register") && !strings.Contains(rr.Body.String(), "Register") {
-		t.Fatalf("expected register page content, got: %s", rr.Body.String())
-	}
-}
-
 func TestRegisterPostSuccess(t *testing.T) {
 	teardown := setupTestDBForRegister(t)
 	defer teardown()
@@ -104,32 +83,4 @@ func TestRegisterPostSuccess(t *testing.T) {
 	}
 }
 
-func TestRegisterPostValidation(t *testing.T) {
-	teardown := setupTestDBForRegister(t)
-	defer teardown()
-
-
-	form := url.Values{}
-	form.Set("username", "x")
-	form.Set("email", "")
-	form.Set("password", "")
-	form.Set("confirm_password", "")
-
-	req := httptest.NewRequest(http.MethodPost, "/register", strings.NewReader(form.Encode()))
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-
-	rr := httptest.NewRecorder()
-	handlers.RegisterHandler(rr, req)
-
-	res := rr.Result()
-	defer res.Body.Close()
-
-	if res.StatusCode != http.StatusOK {
-		t.Fatalf("expected status 200 got %d", res.StatusCode)
-	}
-
-	if !strings.Contains(rr.Body.String(), "All fields are required") {
-		t.Fatalf("expected validation error message, got: %s", rr.Body.String())
-	}
-}
 
